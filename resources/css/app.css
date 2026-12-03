@@ -1,0 +1,10 @@
+@import 'tailwindcss';
+
+/* Tell Tailwind where class names are used, so it only ships the CSS we need. */
+@source '../**/*.blade.php';
+@source '../**/*.js';
+@source '../**/*.vue';
+
+@theme {
+    --font-sans: ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji';
+}

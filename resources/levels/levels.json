@@ -1,0 +1,1498 @@
+{
+  "modules": [
+    {
+      "number": 1,
+      "title": "Vue basics",
+      "from": 1,
+      "to": 10,
+      "summary": "Components, {{ }}, ref, events, v-if, v-for, v-model, computed, watch, props/emits — plus VueUse and Day.js."
+    },
+    {
+      "number": 2,
+      "title": "CRUD with the Laravel API",
+      "from": 11,
+      "to": 21,
+      "summary": "axios ↔ Laravel: list, show, create, 422 errors, edit, delete, API Resources — plus vee-validate + Zod, Debugbar and Telescope."
+    },
+    {
+      "number": 3,
+      "title": "Vue Router",
+      "from": 22,
+      "to": 27,
+      "summary": "Pages without reloads: links, params, query strings, router.push, guards, lazy pages and 404."
+    },
+    {
+      "number": 4,
+      "title": "Pinia and API caching",
+      "from": 28,
+      "to": 32,
+      "summary": "Shared state: stores, getters, actions, API data, a cart that survives reloads — plus TanStack Query."
+    },
+    {
+      "number": 5,
+      "title": "Login, roles and permissions",
+      "from": 33,
+      "to": 45,
+      "summary": "Sanctum SPA login, protected routes, policies, spatie/laravel-permission and Socialite."
+    },
+    {
+      "number": 6,
+      "title": "Real-world lists",
+      "from": 46,
+      "to": 53,
+      "summary": "Pagination, search, filters and sorting in the URL — plus spatie/laravel-query-builder and Scout."
+    },
+    {
+      "number": 7,
+      "title": "File uploads and images",
+      "from": 54,
+      "to": 59,
+      "summary": "Upload with progress and preview, validation, Intervention Image and Media Library."
+    },
+    {
+      "number": 8,
+      "title": "Relationships",
+      "from": 60,
+      "to": 67,
+      "summary": "One-to-many and many-to-many in Laravel and Vue forms — plus vuedraggable and activity log."
+    },
+    {
+      "number": 9,
+      "title": "Queues, mail, notifications and real-time",
+      "from": 68,
+      "to": 79,
+      "summary": "Background jobs, emails, notifications and live updates with Reverb + Echo."
+    },
+    {
+      "number": 10,
+      "title": "Cache, scheduler, exports and UI extras",
+      "from": 80,
+      "to": 89,
+      "summary": "Caching, scheduled commands, Excel and PDF, charts, translations and Pulse."
+    },
+    {
+      "number": 11,
+      "title": "Testing and code quality",
+      "from": 90,
+      "to": 100,
+      "summary": "PHPUnit/Pest, Larastan, Vitest + Vue Test Utils, Playwright and CI."
+    }
+  ],
+  "levels": [
+    {
+      "number": 1,
+      "module": 1,
+      "built": true,
+      "title": "Your first component: {{ }} and :attribute",
+      "goal": "See how a .vue file shows values from its <script setup> in the template.",
+      "flow": "app.js → router.js (/levels/1) → LevelPage.vue → Level01.vue",
+      "files": [
+        {
+          "file": "resources/js/levels/Level01.vue",
+          "note": "Values defined in <script setup> …",
+          "find": "const name"
+        },
+        {
+          "file": "resources/js/levels/Level01.vue",
+          "note": "… show up in the template with {{ }}.",
+          "find": "Hello, {{ name }}",
+          "show": 2
+        },
+        {
+          "file": "resources/js/levels/Level01.vue",
+          "note": "A colon before an attribute (:title) puts a JS value into it.",
+          "find": ":title=",
+          "show": 2
+        }
+      ],
+      "challenge": "Add a const job = \"Software Engineer\" and show it in a second line."
+    },
+    {
+      "number": 2,
+      "module": 1,
+      "built": true,
+      "title": "ref() and @click: values that change",
+      "goal": "Make a counter. When a ref changes, Vue updates the screen for you.",
+      "flow": "click → add() → count.value++ → Vue re-renders {{ count }}",
+      "files": [
+        {
+          "file": "resources/js/levels/Level02.vue",
+          "note": "ref(0) creates a reactive value.",
+          "find": "const count = ref(0)",
+          "show": 1
+        },
+        {
+          "file": "resources/js/levels/Level02.vue",
+          "note": "Change it with .value in JavaScript.",
+          "find": "function add()",
+          "show": 3
+        },
+        {
+          "file": "resources/js/levels/Level02.vue",
+          "note": "@click calls the function.",
+          "find": "@click=\"add\"",
+          "show": 1
+        }
+      ],
+      "challenge": "Add a \"+ 10\" button and stop the counter from going below 0."
+    },
+    {
+      "number": 3,
+      "module": 1,
+      "built": true,
+      "title": "v-if, v-else and v-show",
+      "goal": "Show or hide parts of the page based on a value.",
+      "flow": "open / seats change → v-if decides which <p> exists",
+      "files": [
+        {
+          "file": "resources/js/levels/Level03.vue",
+          "note": "v-if removes the element when false; v-else is its partner.",
+          "find": "v-if=\"open\"",
+          "show": 2
+        },
+        {
+          "file": "resources/js/levels/Level03.vue",
+          "note": "if / else-if / else, like PHP.",
+          "find": "v-else-if",
+          "show": 3
+        },
+        {
+          "file": "resources/js/levels/Level03.vue",
+          "note": "v-show only hides with CSS.",
+          "find": "v-show",
+          "show": 1
+        }
+      ],
+      "challenge": "Show \"Last seat!\" in red when seats is exactly 1."
+    },
+    {
+      "number": 4,
+      "module": 1,
+      "built": true,
+      "title": "v-for: lists",
+      "goal": "Repeat an element for every item in an array, like @foreach.",
+      "flow": "places array → v-for → one <li> per place",
+      "files": [
+        {
+          "file": "resources/js/levels/Level04.vue",
+          "note": "v-for with a unique :key.",
+          "find": "v-for=\"(place, index)",
+          "show": 1
+        },
+        {
+          "file": "resources/js/levels/Level04.vue",
+          "note": "push() adds an item; the list updates by itself.",
+          "find": "function addPlace",
+          "show": 5
+        }
+      ],
+      "challenge": "Show the places sorted A–Z (hint: a sorted copy, don't change the original)."
+    },
+    {
+      "number": 5,
+      "module": 1,
+      "built": true,
+      "title": "v-model: forms",
+      "goal": "Connect form inputs to refs in both directions.",
+      "flow": "typing → v-model updates the ref → preview shows it",
+      "files": [
+        {
+          "file": "resources/js/levels/Level05.vue",
+          "note": "Text input ↔ name.",
+          "find": "v-model=\"name\"",
+          "show": 1
+        },
+        {
+          "file": "resources/js/levels/Level05.vue",
+          "note": ".number turns the text into a number.",
+          "find": "v-model.number",
+          "show": 1
+        },
+        {
+          "file": "resources/js/levels/Level05.vue",
+          "note": "A checkbox gives true / false.",
+          "find": "v-model=\"extraBag\"",
+          "show": 1
+        }
+      ],
+      "challenge": "Add a \"Date of travel\" input (type=\"date\") and show it in the preview."
+    },
+    {
+      "number": 6,
+      "module": 1,
+      "built": true,
+      "title": "computed(): values from other values",
+      "goal": "Work out a total from price, travellers and a promo code — automatically.",
+      "flow": "price / travellers / promo change → subtotal → discount → total",
+      "files": [
+        {
+          "file": "resources/js/levels/Level06.vue",
+          "note": "A computed value, recalculated only when its inputs change.",
+          "find": "const subtotal",
+          "show": 1
+        },
+        {
+          "file": "resources/js/levels/Level06.vue",
+          "note": "Computed values can use other computed values.",
+          "find": "const discount",
+          "show": 2
+        }
+      ],
+      "challenge": "Add a 5% service fee line between Discount and Total."
+    },
+    {
+      "number": 7,
+      "module": 1,
+      "built": true,
+      "title": "watch(): react to a change",
+      "goal": "Run code when a value changes — here a \"debounced\" search.",
+      "flow": "typing → watch(search) → wait 500 ms → log line",
+      "files": [
+        {
+          "file": "resources/js/levels/Level07.vue",
+          "note": "watch gives you the new and the old value.",
+          "find": "watch(search"
+        }
+      ],
+      "challenge": "Ignore searches shorter than 3 letters."
+    },
+    {
+      "number": 8,
+      "module": 1,
+      "built": true,
+      "title": "Props and emits: parent ↔ child",
+      "goal": "Pass data down to a child component and send events back up.",
+      "flow": "Level08.vue (parent) → :deal prop → DealCard.vue → emit(\"book\") → parent onBook()",
+      "files": [
+        {
+          "file": "resources/js/levels/Level08.vue",
+          "note": "The parent passes props and listens to @book.",
+          "find": "<DealCard",
+          "show": 1
+        },
+        {
+          "file": "resources/js/components/demo/DealCard.vue",
+          "note": "The child declares its props …",
+          "find": "defineProps",
+          "show": 4
+        },
+        {
+          "file": "resources/js/components/demo/DealCard.vue",
+          "note": "… and the events it may send.",
+          "find": "defineEmits",
+          "show": 1
+        }
+      ],
+      "challenge": "Add a \"Cancel\" button in DealCard that emits \"cancel\" and removes the booking in the parent."
+    },
+    {
+      "number": 9,
+      "module": 1,
+      "built": true,
+      "title": "Package: VueUse — ready-made composables",
+      "goal": "Use @vueuse/core for localStorage refs, mouse position, debounce and clipboard in one line each.",
+      "flow": "npm install @vueuse/core → import { useLocalStorage } → a ref that saves itself",
+      "files": [
+        {
+          "file": "resources/js/levels/Level09.vue",
+          "note": "Import only the functions you need.",
+          "find": "from '@vueuse/core'",
+          "show": 1
+        },
+        {
+          "file": "resources/js/levels/Level09.vue",
+          "note": "A ref that is saved to localStorage.",
+          "find": "useLocalStorage(",
+          "show": 1
+        },
+        {
+          "file": "resources/js/levels/Level09.vue",
+          "note": "Debounce without writing a timer (compare level 7).",
+          "find": "refDebounced(",
+          "show": 1
+        },
+        {
+          "file": "package.json",
+          "note": "Installed with npm.",
+          "find": "\"@vueuse/core\"",
+          "show": 1
+        }
+      ],
+      "challenge": "Add useDark() from VueUse and a button that toggles dark mode on the <html> tag.",
+      "package": {
+        "name": "@vueuse/core",
+        "side": "npm",
+        "install": "npm install @vueuse/core"
+      }
+    },
+    {
+      "number": 10,
+      "module": 1,
+      "built": true,
+      "title": "Package: Day.js — dates made easy",
+      "goal": "Format dates, count days left and show \"in 10 days\" with dayjs.",
+      "flow": "npm install dayjs → dayjs(date).format() / .diff() / .fromNow()",
+      "files": [
+        {
+          "file": "resources/js/levels/Level10.vue",
+          "note": "Plugins add features like fromNow().",
+          "find": "dayjs.extend",
+          "show": 1
+        },
+        {
+          "file": "resources/js/levels/Level10.vue",
+          "note": "diff() counts the days between two dates.",
+          "find": "const daysLeft",
+          "show": 1
+        },
+        {
+          "file": "resources/js/levels/Level10.vue",
+          "note": "format() turns a date into text.",
+          "find": "travel.format(",
+          "show": 1
+        }
+      ],
+      "challenge": "Show the travel date in Bengali with dayjs/locale/bn (dayjs.locale(\"bn\")).",
+      "package": {
+        "name": "dayjs",
+        "side": "npm",
+        "install": "npm install dayjs"
+      }
+    },
+    {
+      "number": 11,
+      "module": 2,
+      "built": true,
+      "title": "GET a list from Laravel with axios",
+      "goal": "Load deals from the database and show loading and error states.",
+      "flow": "Level11.vue → axios.get(\"/api/deals\") → routes/api.php → DealController@index → Deal → DealResource → JSON",
+      "files": [
+        {
+          "file": "resources/js/levels/Level11.vue",
+          "note": "Vue asks Laravel for JSON.",
+          "find": "axios.get",
+          "show": 2
+        },
+        {
+          "file": "routes/api.php",
+          "note": "Laravel matches GET /api/deals …",
+          "find": "Route::apiResource",
+          "show": 1
+        },
+        {
+          "file": "app/Http/Controllers/Api/DealController.php",
+          "note": "… runs index() …",
+          "find": "public function index"
+        },
+        {
+          "file": "app/Models/Deal.php",
+          "note": "… which uses the Deal model.",
+          "find": "protected $fillable",
+          "show": 1
+        },
+        {
+          "file": "app/Http/Resources/DealResource.php",
+          "note": "Each row becomes this JSON.",
+          "find": "return [",
+          "show": 8
+        }
+      ],
+      "challenge": "Show \"No deals yet\" when the list is empty."
+    },
+    {
+      "number": 12,
+      "module": 2,
+      "built": true,
+      "title": "GET one item and handle 404",
+      "goal": "Load one deal by id and show a friendly message when it does not exist.",
+      "flow": "axios.get(\"/api/deals/3\") → DealController@show(Deal $deal) → 200 JSON or 404",
+      "files": [
+        {
+          "file": "resources/js/levels/Level12.vue",
+          "note": "Request one deal by id.",
+          "find": "axios.get",
+          "show": 2
+        },
+        {
+          "file": "app/Http/Controllers/Api/DealController.php",
+          "note": "Route model binding finds the row (or answers 404).",
+          "find": "public function show",
+          "show": 4
+        },
+        {
+          "file": "resources/js/levels/Level12.vue",
+          "note": "Read the status code from the error.",
+          "find": "e.response?.status === 404",
+          "show": 1
+        }
+      ],
+      "challenge": "Try id 999 and id \"abc\". What does Laravel answer each time?"
+    },
+    {
+      "number": 13,
+      "module": 2,
+      "built": true,
+      "title": "POST: create a deal",
+      "goal": "Send a form to Laravel and get the new deal back with status 201.",
+      "flow": "form → axios.post(\"/api/deals\") → StoreDealRequest → DealController@store → Deal::create → 201",
+      "files": [
+        {
+          "file": "resources/js/levels/Level13.vue",
+          "note": "Send the form as JSON.",
+          "find": "axios.post",
+          "show": 1
+        },
+        {
+          "file": "app/Http/Requests/StoreDealRequest.php",
+          "note": "Laravel validates first.",
+          "find": "public function rules",
+          "show": 8
+        },
+        {
+          "file": "app/Http/Controllers/Api/DealController.php",
+          "note": "Only valid data reaches store().",
+          "find": "public function store"
+        }
+      ],
+      "challenge": "Add an \"active\" checkbox to the form and send it too."
+    },
+    {
+      "number": 14,
+      "module": 2,
+      "built": true,
+      "title": "Show 422 validation errors",
+      "goal": "Show Laravel's validation messages under each field.",
+      "flow": "bad data → StoreDealRequest fails → 422 { errors: { title: [...] } } → errors.title[0]",
+      "files": [
+        {
+          "file": "resources/js/levels/Level14.vue",
+          "note": "Catch the 422 and keep the errors.",
+          "find": "status === 422",
+          "show": 2
+        },
+        {
+          "file": "resources/js/levels/Level14.vue",
+          "note": "Show the first message for each field.",
+          "find": "errors.title[0]",
+          "show": 1
+        },
+        {
+          "file": "app/Http/Requests/StoreDealRequest.php",
+          "note": "Custom messages live in the FormRequest.",
+          "find": "public function messages",
+          "show": 7
+        }
+      ],
+      "challenge": "Add a rule: title must not contain the word \"test\", with your own message."
+    },
+    {
+      "number": 15,
+      "module": 2,
+      "built": true,
+      "title": "PUT: edit a deal",
+      "goal": "Edit a row in place and save it with PUT.",
+      "flow": "Edit → copy into form → axios.put(\"/api/deals/5\") → UpdateDealRequest → DealController@update",
+      "files": [
+        {
+          "file": "resources/js/levels/Level15.vue",
+          "note": "Copy the deal into the form.",
+          "find": "function edit",
+          "show": 4
+        },
+        {
+          "file": "resources/js/levels/Level15.vue",
+          "note": "Send the change.",
+          "find": "axios.put",
+          "show": 3
+        },
+        {
+          "file": "app/Http/Controllers/Api/DealController.php",
+          "note": "Laravel updates the row.",
+          "find": "public function update"
+        }
+      ],
+      "challenge": "Press Escape to cancel editing (hint: @keyup.esc)."
+    },
+    {
+      "number": 16,
+      "module": 2,
+      "built": true,
+      "title": "DELETE: remove a deal",
+      "goal": "Delete with a \"Sure?\" step and update the list without reloading.",
+      "flow": "Delete → Sure? → axios.delete(\"/api/deals/5\") → DealController@destroy → 204",
+      "files": [
+        {
+          "file": "resources/js/levels/Level16.vue",
+          "note": "Delete, then remove it from the list.",
+          "find": "async function destroy",
+          "show": 5
+        },
+        {
+          "file": "app/Http/Controllers/Api/DealController.php",
+          "note": "204 = done, nothing to send back.",
+          "find": "public function destroy"
+        }
+      ],
+      "challenge": "Show \"Deleted Dhaka → …\" for 3 seconds after a delete."
+    },
+    {
+      "number": 17,
+      "module": 2,
+      "built": true,
+      "title": "API Resources: shape the JSON",
+      "goal": "See how DealResource decides exactly which fields Vue receives.",
+      "flow": "DealController → new DealResource($deal) → toArray() → JSON",
+      "files": [
+        {
+          "file": "app/Http/Resources/DealResource.php",
+          "note": "Pick fields and add new ones like price_label.",
+          "find": "public function toArray",
+          "show": 12
+        },
+        {
+          "file": "app/Providers/AppServiceProvider.php",
+          "note": "We turned off the {\"data\": …} wrapper.",
+          "find": "withoutWrapping",
+          "show": 1
+        }
+      ],
+      "challenge": "Add an \"is_cheap\" field (price under 30,000) and show it here."
+    },
+    {
+      "number": 18,
+      "module": 2,
+      "built": true,
+      "title": "Put it together: a composable",
+      "goal": "Move all the API code into one reusable function, useDeals().",
+      "flow": "Level18.vue → useDeals() → load / save / remove → /api/deals",
+      "files": [
+        {
+          "file": "resources/js/composables/useDeals.js",
+          "note": "The composable owns the data and API calls.",
+          "find": "export function useDeals",
+          "show": 5
+        },
+        {
+          "file": "resources/js/composables/useDeals.js",
+          "note": "One function for create (POST) and update (PUT).",
+          "find": "async function save",
+          "show": 14
+        },
+        {
+          "file": "resources/js/levels/Level18.vue",
+          "note": "The component only uses it.",
+          "find": "const { deals",
+          "show": 1
+        }
+      ],
+      "challenge": "Add a search box that filters the list with a computed()."
+    },
+    {
+      "number": 19,
+      "module": 2,
+      "built": true,
+      "title": "Package: vee-validate + Zod — browser-side validation",
+      "goal": "Check a form in the browser with one Zod schema, then still respect Laravel's 422.",
+      "flow": "typing → Zod schema → errors.title (no request) → valid → axios.post → Laravel validates again",
+      "files": [
+        {
+          "file": "resources/js/levels/Level19.vue",
+          "note": "All rules in one schema (same limits as StoreDealRequest).",
+          "find": "const schema = z.object",
+          "show": 4
+        },
+        {
+          "file": "resources/js/levels/Level19.vue",
+          "note": "vee-validate uses the schema.",
+          "find": "useForm({",
+          "show": 4
+        },
+        {
+          "file": "resources/js/lib/zodSchema.js",
+          "note": "A small bridge turns Zod issues into vee-validate errors.",
+          "find": "async parse(values)",
+          "show": 14
+        },
+        {
+          "file": "resources/js/levels/Level19.vue",
+          "note": "Laravel's 422 errors go in the same place.",
+          "find": "setErrors(",
+          "show": 1
+        },
+        {
+          "file": "app/Http/Requests/StoreDealRequest.php",
+          "note": "The server rules stay the real protection.",
+          "find": "public function rules",
+          "show": 8
+        }
+      ],
+      "challenge": "Add an \"active\" checkbox to the schema with z.boolean().",
+      "package": {
+        "name": "vee-validate + zod",
+        "side": "npm",
+        "install": "npm install vee-validate zod"
+      }
+    },
+    {
+      "number": 20,
+      "module": 2,
+      "built": true,
+      "title": "Package: Laravel Debugbar (dev)",
+      "goal": "See the SQL, time, memory and route of every request — including Vue's axios calls.",
+      "flow": "request → Debugbar collects queries/timing → bar at the bottom of the page → pick the AJAX request",
+      "files": [
+        {
+          "file": "resources/js/levels/Level20.vue",
+          "note": "This request shows up in Debugbar.",
+          "find": "axios.get",
+          "show": 1
+        },
+        {
+          "file": "app/Http/Controllers/Api/DealController.php",
+          "note": "Its query is listed in the Queries tab.",
+          "find": "public function index"
+        },
+        {
+          "file": "composer.json",
+          "note": "Installed as a dev dependency.",
+          "find": "barryvdh/laravel-debugbar",
+          "show": 1
+        }
+      ],
+      "challenge": "Open level 11 and compare the query count with level 30 (cached store) after visiting twice.",
+      "package": {
+        "name": "barryvdh/laravel-debugbar",
+        "side": "composer",
+        "install": "composer require barryvdh/laravel-debugbar --dev"
+      }
+    },
+    {
+      "number": 21,
+      "module": 2,
+      "built": true,
+      "title": "Package: Laravel Telescope (dev)",
+      "goal": "Browse a searchable history of requests, queries, exceptions and logs at /telescope.",
+      "flow": "request → Telescope saves an entry (telescope_entries table) → /telescope dashboard",
+      "files": [
+        {
+          "file": "resources/js/levels/Level21.vue",
+          "note": "Make a 200 and a 422 request.",
+          "find": "async function makeEntries",
+          "show": 8
+        },
+        {
+          "file": "app/Providers/AppServiceProvider.php",
+          "note": "Telescope only loads on your own PC.",
+          "find": "environment('local')",
+          "show": 4
+        },
+        {
+          "file": "app/Providers/TelescopeServiceProvider.php",
+          "note": "What Telescope records (all of it locally).",
+          "find": "Telescope::filter",
+          "show": 3
+        }
+      ],
+      "challenge": "Open Telescope → Queries and find the INSERT from level 13.",
+      "package": {
+        "name": "laravel/telescope",
+        "side": "composer",
+        "install": "composer require laravel/telescope --dev && php artisan telescope:install && php artisan migrate"
+      }
+    },
+    {
+      "number": 22,
+      "module": 3,
+      "built": true,
+      "title": "RouterLink and RouterView",
+      "goal": "Change pages without a full reload.",
+      "flow": "<RouterLink> → URL changes → router.js → App.vue <RouterView /> shows the page",
+      "files": [
+        {
+          "file": "resources/js/router.js",
+          "note": "Every URL → page mapping.",
+          "find": "const routes",
+          "show": 4
+        },
+        {
+          "file": "resources/js/App.vue",
+          "note": "App.vue shows the current page here.",
+          "find": "<RouterView />",
+          "show": 1
+        },
+        {
+          "file": "routes/web.php",
+          "note": "Laravel sends app.blade.php for every URL.",
+          "find": "Route::view",
+          "show": 1
+        },
+        {
+          "file": "resources/js/levels/Level22.vue",
+          "note": "useRoute() tells you about the current URL.",
+          "find": "useRoute()",
+          "show": 1
+        }
+      ],
+      "challenge": "Click the amber normal-link button: what happens to \"loaded at\"? Why?"
+    },
+    {
+      "number": 23,
+      "module": 3,
+      "built": true,
+      "title": "Route params: /demo/deals/:id",
+      "goal": "One route, many pages: read the id from the URL.",
+      "flow": "RouterLink → /demo/deals/2 → router.js → DealDetail.vue → route.params.id → GET /api/deals/2",
+      "files": [
+        {
+          "file": "resources/js/router.js",
+          "note": "The :id part is a param.",
+          "find": "path: '/demo/deals/:id",
+          "show": 1
+        },
+        {
+          "file": "resources/js/pages/demo/DealDetail.vue",
+          "note": "Watch the param — the component is reused.",
+          "find": "watch(() => route.params.id",
+          "show": 1
+        },
+        {
+          "file": "resources/js/levels/Level23.vue",
+          "note": "Link with a name and params.",
+          "find": "name: 'demo-deal'",
+          "show": 1
+        }
+      ],
+      "challenge": "Show \"Deal 2 of 5\" on the detail page."
+    },
+    {
+      "number": 24,
+      "module": 3,
+      "built": true,
+      "title": "Query strings: state in the URL",
+      "goal": "Keep the open tab in ?tab=… so reloads and shared links keep it.",
+      "flow": "click tab → router.replace({ query }) → route.query.tab → computed active",
+      "files": [
+        {
+          "file": "resources/js/levels/Level24.vue",
+          "note": "Read route.query.",
+          "find": "const active",
+          "show": 1
+        },
+        {
+          "file": "resources/js/levels/Level24.vue",
+          "note": "Change the query without a new history step.",
+          "find": "router.replace",
+          "show": 1
+        }
+      ],
+      "challenge": "Add a fourth tab \"seats\" and open /levels/19?tab=seats directly."
+    },
+    {
+      "number": 25,
+      "module": 3,
+      "built": true,
+      "title": "Navigate from code: router.push()",
+      "goal": "Go to another page after something happens.",
+      "flow": "submit → router.push({ name: \"demo-deal\", params }) → DealDetail.vue",
+      "files": [
+        {
+          "file": "resources/js/levels/Level25.vue",
+          "note": "push adds a Back-button step.",
+          "find": "router.push",
+          "show": 1
+        },
+        {
+          "file": "resources/js/pages/demo/DealDetail.vue",
+          "note": "router.back() is the Back button.",
+          "find": "router.back()",
+          "show": 1
+        }
+      ],
+      "challenge": "After a successful create in level 13, push to /demo/deals/<new id>."
+    },
+    {
+      "number": 26,
+      "module": 3,
+      "built": true,
+      "title": "Navigation guards",
+      "goal": "Stop someone from opening a page until a condition is true.",
+      "flow": "RouterLink /demo/secret → router.beforeEach → meta.needsKey? key? → page or redirect",
+      "files": [
+        {
+          "file": "resources/js/router.js",
+          "note": "Mark a route as protected.",
+          "find": "meta: { needsKey: true }",
+          "show": 1
+        },
+        {
+          "file": "resources/js/router.js",
+          "note": "The guard runs before every page change.",
+          "find": "router.beforeEach",
+          "show": 8
+        },
+        {
+          "file": "resources/js/levels/Level26.vue",
+          "note": "The \"key\" is just a localStorage value here.",
+          "find": "function toggleKey",
+          "show": 4
+        }
+      ],
+      "challenge": "Add a second protected page and make the guard remember where you wanted to go (?redirect=…)."
+    },
+    {
+      "number": 27,
+      "module": 3,
+      "built": true,
+      "title": "Lazy pages and the 404 route",
+      "goal": "Load page code only when needed and catch unknown URLs.",
+      "flow": "/demo/lazy → () => import(...) → new JS chunk; /anything-else → NotFound.vue",
+      "files": [
+        {
+          "file": "resources/js/router.js",
+          "note": "Lazy route.",
+          "find": "() => import('./pages/demo/LazyPage.vue')",
+          "show": 1
+        },
+        {
+          "file": "resources/js/router.js",
+          "note": "Catch-all route — must be last.",
+          "find": "'/:pathMatch(.*)*'",
+          "show": 1
+        },
+        {
+          "file": "resources/js/pages/NotFound.vue",
+          "note": "The 404 page shows the URL you tried.",
+          "find": "route.fullPath",
+          "show": 1
+        }
+      ],
+      "challenge": "Run npm run build and find LazyPage in public/build/assets."
+    },
+    {
+      "number": 28,
+      "module": 4,
+      "built": true,
+      "title": "Your first Pinia store",
+      "goal": "Share one value between two components without props.",
+      "flow": "CounterButtons → counter.add() → store state → CounterDisplay",
+      "files": [
+        {
+          "file": "resources/js/app.js",
+          "note": "Pinia is switched on once in app.js.",
+          "find": "app.use(createPinia())",
+          "show": 1
+        },
+        {
+          "file": "resources/js/stores/counter.js",
+          "note": "A store has a name and its state.",
+          "find": "defineStore",
+          "show": 5
+        },
+        {
+          "file": "resources/js/components/demo/CounterButtons.vue",
+          "note": "Any component can use it …",
+          "find": "useCounterStore()",
+          "show": 1
+        },
+        {
+          "file": "resources/js/components/demo/CounterDisplay.vue",
+          "note": "… and sees the same value.",
+          "find": "{{ counter.count }}",
+          "show": 1
+        }
+      ],
+      "challenge": "Add a third component that shows \"even\" or \"odd\"."
+    },
+    {
+      "number": 29,
+      "module": 4,
+      "built": true,
+      "title": "Getters and actions",
+      "goal": "Computed values (getters) and functions (actions) inside a store.",
+      "flow": "add(5) action → state.count → double getter → screen",
+      "files": [
+        {
+          "file": "resources/js/stores/counter.js",
+          "note": "Getters are like computed().",
+          "find": "getters:",
+          "show": 4
+        },
+        {
+          "file": "resources/js/stores/counter.js",
+          "note": "Actions change the state.",
+          "find": "actions:",
+          "show": 10
+        },
+        {
+          "file": "resources/js/levels/Level29.vue",
+          "note": "Keep values reactive when you destructure.",
+          "find": "storeToRefs",
+          "show": 1
+        }
+      ],
+      "challenge": "Add an action addPercent(10) that adds 10% of the count."
+    },
+    {
+      "number": 30,
+      "module": 4,
+      "built": true,
+      "title": "A store that talks to Laravel",
+      "goal": "Load deals once and reuse them on every page.",
+      "flow": "onMounted → dealsStore.fetch() → GET /api/deals (first time only) → items",
+      "files": [
+        {
+          "file": "resources/js/stores/deals.js",
+          "note": "Skip the request when already loaded.",
+          "find": "async fetch"
+        },
+        {
+          "file": "resources/js/stores/deals.js",
+          "note": "Getters filter and sort the shared list.",
+          "find": "activeDeals",
+          "show": 2
+        },
+        {
+          "file": "resources/js/stores/lab.js",
+          "note": "The lab's own progress uses the same idea.",
+          "find": "async load()",
+          "show": 4
+        }
+      ],
+      "challenge": "Make fetch() reload by itself when the data is older than 1 minute."
+    },
+    {
+      "number": 31,
+      "module": 4,
+      "built": true,
+      "title": "A cart that survives reloads",
+      "goal": "A real-world setup store that saves itself to localStorage.",
+      "flow": "Add → cart.add(deal) → items → watch → localStorage",
+      "files": [
+        {
+          "file": "resources/js/stores/cart.js",
+          "note": "A setup store: ref = state, computed = getters.",
+          "find": "defineStore('cart', () =>",
+          "show": 4
+        },
+        {
+          "file": "resources/js/stores/cart.js",
+          "note": "Save every change.",
+          "find": "watch(items",
+          "show": 1
+        },
+        {
+          "file": "resources/js/levels/Level31.vue",
+          "note": "The page just calls the store.",
+          "find": "cart.add(deal)",
+          "show": 1
+        }
+      ],
+      "challenge": "Add + and − buttons for the quantity of each cart line."
+    },
+    {
+      "number": 32,
+      "module": 4,
+      "built": true,
+      "title": "Package: TanStack Query — API data with caching",
+      "goal": "Fetch, cache and refresh API data with useQuery / useMutation instead of a hand-written store.",
+      "flow": "useQuery(['deals']) → axios.get → cache 30 s; useMutation → POST → invalidateQueries → refetch",
+      "files": [
+        {
+          "file": "resources/js/app.js",
+          "note": "Switch it on once.",
+          "find": "app.use(VueQueryPlugin)",
+          "show": 1
+        },
+        {
+          "file": "resources/js/levels/Level32.vue",
+          "note": "A key + a fetch function.",
+          "find": "useQuery({",
+          "show": 5
+        },
+        {
+          "file": "resources/js/levels/Level32.vue",
+          "note": "Changes, then refresh the list.",
+          "find": "useMutation({",
+          "show": 7
+        }
+      ],
+      "challenge": "Add a Delete button using another useMutation that invalidates ['deals'].",
+      "package": {
+        "name": "@tanstack/vue-query",
+        "side": "npm",
+        "install": "npm install @tanstack/vue-query"
+      }
+    },
+    {
+      "number": 33,
+      "module": 5,
+      "title": "Install Sanctum for an SPA",
+      "built": false,
+      "package": {
+        "name": "laravel/sanctum"
+      }
+    },
+    {
+      "number": 34,
+      "module": 5,
+      "title": "Register form",
+      "built": false
+    },
+    {
+      "number": 35,
+      "module": 5,
+      "title": "Login with Sanctum cookies",
+      "built": false
+    },
+    {
+      "number": 36,
+      "module": 5,
+      "title": "Logout",
+      "built": false
+    },
+    {
+      "number": 37,
+      "module": 5,
+      "title": "Who am I? GET /api/user",
+      "built": false
+    },
+    {
+      "number": 38,
+      "module": 5,
+      "title": "Protect API routes with auth:sanctum",
+      "built": false
+    },
+    {
+      "number": 39,
+      "module": 5,
+      "title": "Router guard for logged-in pages",
+      "built": false
+    },
+    {
+      "number": 40,
+      "module": 5,
+      "title": "Auth store in Pinia",
+      "built": false
+    },
+    {
+      "number": 41,
+      "module": 5,
+      "title": "Policies: who may edit a deal",
+      "built": false
+    },
+    {
+      "number": 42,
+      "module": 5,
+      "title": "Package: spatie/laravel-permission — roles and permissions",
+      "built": false,
+      "package": {
+        "name": "spatie/laravel-permission"
+      }
+    },
+    {
+      "number": 43,
+      "module": 5,
+      "title": "Show or hide buttons by permission",
+      "built": false
+    },
+    {
+      "number": 44,
+      "module": 5,
+      "title": "Handle 401 and 403 everywhere (axios interceptor)",
+      "built": false
+    },
+    {
+      "number": 45,
+      "module": 5,
+      "title": "Package: Laravel Socialite — \"Login with Google/GitHub\"",
+      "built": false,
+      "package": {
+        "name": "laravel/socialite"
+      }
+    },
+    {
+      "number": 46,
+      "module": 6,
+      "title": "Laravel pagination to Vue",
+      "built": false
+    },
+    {
+      "number": 47,
+      "module": 6,
+      "title": "Page buttons and \"load more\"",
+      "built": false
+    },
+    {
+      "number": 48,
+      "module": 6,
+      "title": "Search with a debounce",
+      "built": false
+    },
+    {
+      "number": 49,
+      "module": 6,
+      "title": "Filters (active, price range)",
+      "built": false
+    },
+    {
+      "number": 50,
+      "module": 6,
+      "title": "Sorting by column",
+      "built": false
+    },
+    {
+      "number": 51,
+      "module": 6,
+      "title": "Keep list state in the URL",
+      "built": false
+    },
+    {
+      "number": 52,
+      "module": 6,
+      "title": "Package: spatie/laravel-query-builder — filters and sorts from the URL",
+      "built": false,
+      "package": {
+        "name": "spatie/laravel-query-builder"
+      }
+    },
+    {
+      "number": 53,
+      "module": 6,
+      "title": "Package: Laravel Scout (database driver) — full-text search",
+      "built": false,
+      "package": {
+        "name": "laravel/scout"
+      }
+    },
+    {
+      "number": 54,
+      "module": 7,
+      "title": "Upload a file with FormData",
+      "built": false
+    },
+    {
+      "number": 55,
+      "module": 7,
+      "title": "Upload progress bar",
+      "built": false
+    },
+    {
+      "number": 56,
+      "module": 7,
+      "title": "Image preview before upload",
+      "built": false
+    },
+    {
+      "number": 57,
+      "module": 7,
+      "title": "Validate type and size (both sides)",
+      "built": false
+    },
+    {
+      "number": 58,
+      "module": 7,
+      "title": "Package: Intervention Image — resize and thumbnails",
+      "built": false,
+      "package": {
+        "name": "intervention/image"
+      }
+    },
+    {
+      "number": 59,
+      "module": 7,
+      "title": "Package: spatie/laravel-medialibrary — files attached to models",
+      "built": false,
+      "package": {
+        "name": "spatie/laravel-medialibrary"
+      }
+    },
+    {
+      "number": 60,
+      "module": 8,
+      "title": "One-to-many: airline has many deals",
+      "built": false
+    },
+    {
+      "number": 61,
+      "module": 8,
+      "title": "Eager loading with ->with() (check with Flow Tracer)",
+      "built": false
+    },
+    {
+      "number": 62,
+      "module": 8,
+      "title": "Select a parent in a form",
+      "built": false
+    },
+    {
+      "number": 63,
+      "module": 8,
+      "title": "Many-to-many: deals and tags",
+      "built": false
+    },
+    {
+      "number": 64,
+      "module": 8,
+      "title": "Pivot data",
+      "built": false
+    },
+    {
+      "number": 65,
+      "module": 8,
+      "title": "Counts with withCount",
+      "built": false
+    },
+    {
+      "number": 66,
+      "module": 8,
+      "title": "Package: vuedraggable — drag to reorder, save the order",
+      "built": false,
+      "package": {
+        "name": "vuedraggable"
+      }
+    },
+    {
+      "number": 67,
+      "module": 8,
+      "title": "Package: spatie/laravel-activitylog — who changed what",
+      "built": false,
+      "package": {
+        "name": "spatie/laravel-activitylog"
+      }
+    },
+    {
+      "number": 68,
+      "module": 9,
+      "title": "Your first queued job",
+      "built": false
+    },
+    {
+      "number": 69,
+      "module": 9,
+      "title": "Run the queue worker (database driver)",
+      "built": false
+    },
+    {
+      "number": 70,
+      "module": 9,
+      "title": "Job status in Vue",
+      "built": false
+    },
+    {
+      "number": 71,
+      "module": 9,
+      "title": "Send a mail (Mailable)",
+      "built": false
+    },
+    {
+      "number": 72,
+      "module": 9,
+      "title": "Queue the mail",
+      "built": false
+    },
+    {
+      "number": 73,
+      "module": 9,
+      "title": "Database notifications",
+      "built": false
+    },
+    {
+      "number": 74,
+      "module": 9,
+      "title": "Notification bell in Vue",
+      "built": false
+    },
+    {
+      "number": 75,
+      "module": 9,
+      "title": "Events and listeners",
+      "built": false
+    },
+    {
+      "number": 76,
+      "module": 9,
+      "title": "Package: Laravel Reverb — your own WebSocket server",
+      "built": false,
+      "package": {
+        "name": "laravel/reverb"
+      }
+    },
+    {
+      "number": 77,
+      "module": 9,
+      "title": "Package: Laravel Echo in Vue — live updates",
+      "built": false,
+      "package": {
+        "name": "laravel-echo + pusher-js"
+      }
+    },
+    {
+      "number": 78,
+      "module": 9,
+      "title": "Private channels with auth",
+      "built": false
+    },
+    {
+      "number": 79,
+      "module": 9,
+      "title": "Presence channels: who is online",
+      "built": false
+    },
+    {
+      "number": 80,
+      "module": 10,
+      "title": "Cache a slow query",
+      "built": false
+    },
+    {
+      "number": 81,
+      "module": 10,
+      "title": "Rate limiting an API",
+      "built": false
+    },
+    {
+      "number": 82,
+      "module": 10,
+      "title": "Artisan command + scheduler",
+      "built": false
+    },
+    {
+      "number": 83,
+      "module": 10,
+      "title": "Package: Laravel Excel — export deals to Excel/CSV",
+      "built": false,
+      "package": {
+        "name": "maatwebsite/excel"
+      }
+    },
+    {
+      "number": 84,
+      "module": 10,
+      "title": "Import from Excel/CSV with validation",
+      "built": false,
+      "package": {
+        "name": "maatwebsite/excel"
+      }
+    },
+    {
+      "number": 85,
+      "module": 10,
+      "title": "Package: laravel-dompdf — download a PDF",
+      "built": false,
+      "package": {
+        "name": "barryvdh/laravel-dompdf"
+      }
+    },
+    {
+      "number": 86,
+      "module": 10,
+      "title": "Package: vue-chartjs — a dashboard chart",
+      "built": false,
+      "package": {
+        "name": "vue-chartjs + chart.js"
+      }
+    },
+    {
+      "number": 87,
+      "module": 10,
+      "title": "Package: vue-i18n — English / বাংলা",
+      "built": false,
+      "package": {
+        "name": "vue-i18n"
+      }
+    },
+    {
+      "number": 88,
+      "module": 10,
+      "title": "Package: Laravel Pulse — app health dashboard (needs MySQL/PostgreSQL)",
+      "built": false,
+      "package": {
+        "name": "laravel/pulse"
+      }
+    },
+    {
+      "number": 89,
+      "module": 10,
+      "title": "Clear cache when data changes",
+      "built": false
+    },
+    {
+      "number": 90,
+      "module": 11,
+      "title": "Your first PHPUnit feature test",
+      "built": false
+    },
+    {
+      "number": 91,
+      "module": 11,
+      "title": "Test validation (422) and policies",
+      "built": false
+    },
+    {
+      "number": 92,
+      "module": 11,
+      "title": "Fake mail, queues and notifications",
+      "built": false
+    },
+    {
+      "number": 93,
+      "module": 11,
+      "title": "Package: Pest — nicer PHP tests",
+      "built": false,
+      "package": {
+        "name": "pestphp/pest"
+      }
+    },
+    {
+      "number": 94,
+      "module": 11,
+      "title": "Package: Larastan — find bugs without running code",
+      "built": false,
+      "package": {
+        "name": "larastan/larastan"
+      }
+    },
+    {
+      "number": 95,
+      "module": 11,
+      "title": "Package: Vitest + Vue Test Utils — set up",
+      "built": false,
+      "package": {
+        "name": "vitest + @vue/test-utils"
+      }
+    },
+    {
+      "number": 96,
+      "module": 11,
+      "title": "Test a Vue component",
+      "built": false
+    },
+    {
+      "number": 97,
+      "module": 11,
+      "title": "Test a Pinia store and mock axios",
+      "built": false
+    },
+    {
+      "number": 98,
+      "module": 11,
+      "title": "Package: Playwright — test a full flow in a real browser",
+      "built": false,
+      "package": {
+        "name": "@playwright/test"
+      }
+    },
+    {
+      "number": 99,
+      "module": 11,
+      "title": "Run all tests on GitHub Actions",
+      "built": false
+    },
+    {
+      "number": 100,
+      "module": 11,
+      "title": "Final project: build a feature end to end",
+      "built": false
+    }
+  ]
+}
