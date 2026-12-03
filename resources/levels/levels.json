@@ -40,7 +40,7 @@
       "title": "Login, roles and permissions",
       "from": 45,
       "to": 55,
-      "summary": "Sanctum SPA login, protected API routes and pages, policies, spatie/laravel-permission and Socialite."
+      "summary": "Sanctum SPA cookie login, register, protected API routes and pages, policies and gates, spatie/laravel-permission roles, a 401/403 interceptor and optional Socialite."
     },
     {
       "number": 7,
@@ -1490,76 +1490,443 @@
     {
       "number": 45,
       "module": 6,
+      "built": true,
       "title": "Install Sanctum for an SPA",
-      "built": false,
+      "goal": "Let the Vue app log in with Laravel's normal session cookie — no API tokens stored in the browser.",
+      "flow": "GET /sanctum/csrf-cookie → XSRF-TOKEN cookie → axios sends it back as X-XSRF-TOKEN → statefulApi() starts the session for /api",
+      "files": [
+        {
+          "file": "bootstrap/app.php",
+          "note": "Turn on cookie login for /api routes.",
+          "find": "$middleware->statefulApi();",
+          "show": 1
+        },
+        {
+          "file": "config/sanctum.php",
+          "note": "Which hosts count as \"our own SPA\".",
+          "find": "'stateful' => explode(",
+          "show": 4
+        },
+        {
+          "file": "resources/js/bootstrap.js",
+          "note": "Send cookies + copy the CSRF cookie into a header.",
+          "find": "axios.defaults.withCredentials = true;",
+          "show": 2
+        },
+        {
+          "file": "resources/js/levels/Level45.vue",
+          "note": "Ask Laravel for the CSRF cookie.",
+          "find": "await axios.get('/sanctum/csrf-cookie')",
+          "show": 1
+        }
+      ],
+      "challenge": "Open DevTools → Network, click the button and find the Set-Cookie headers. Which cookie is HttpOnly and why?",
       "package": {
-        "name": "laravel/sanctum"
+        "name": "laravel/sanctum",
+        "side": "composer",
+        "install": "php artisan install:api   (or: composer require laravel/sanctum)"
       }
     },
     {
       "number": 46,
       "module": 6,
+      "built": true,
       "title": "Register form",
-      "built": false
+      "goal": "Create an account with a FormRequest and show Laravel's 422 errors under each field.",
+      "flow": "Level46.vue → csrf-cookie → POST /api/register → RegisterRequest rules → AuthController@register → Auth::login → 201",
+      "files": [
+        {
+          "file": "resources/js/levels/Level46.vue",
+          "note": "CSRF cookie first, then post the form.",
+          "find": "await axios.get('/sanctum/csrf-cookie'); // 1)",
+          "show": 2
+        },
+        {
+          "file": "app/Http/Requests/RegisterRequest.php",
+          "note": "The rules (unique email, confirmed password).",
+          "find": "public function rules(): array",
+          "show": 9
+        },
+        {
+          "file": "app/Http/Controllers/Api/Auth/AuthController.php",
+          "note": "Create, give a role, log in.",
+          "find": "public function register(RegisterRequest $request)",
+          "show": 14
+        },
+        {
+          "file": "resources/js/levels/Level46.vue",
+          "note": "Errors per field from the 422.",
+          "find": "if (e.response?.status === 422) errors.value",
+          "show": 1
+        }
+      ],
+      "challenge": "Add a rule so the name must be at least 3 characters, with your own message in messages()."
     },
     {
       "number": 47,
       "module": 6,
+      "built": true,
       "title": "Login and logout with Sanctum cookies",
-      "built": false
+      "goal": "Log in with email + password, log out, and lock the form after 5 wrong passwords (rate limiting).",
+      "flow": "LoginForm → auth.login() → csrf-cookie → POST /api/login → LoginRequest@authenticate (rate limit + Auth::attempt) → session → POST /api/logout",
+      "files": [
+        {
+          "file": "resources/js/components/auth/LoginForm.vue",
+          "note": "Submit, and show 422 / 429.",
+          "find": "async function submit()",
+          "show": 16
+        },
+        {
+          "file": "resources/js/stores/auth.js",
+          "note": "CSRF cookie, then POST /api/login.",
+          "find": "async function login(form)",
+          "show": 6
+        },
+        {
+          "file": "app/Http/Requests/LoginRequest.php",
+          "note": "Rate limit: 5 wrong tries per email + IP.",
+          "find": "public function authenticate(): void",
+          "show": 27
+        },
+        {
+          "file": "app/Http/Controllers/Api/Auth/AuthController.php",
+          "note": "Log in = new session id.",
+          "find": "public function login(LoginRequest $request)",
+          "show": 6
+        },
+        {
+          "file": "app/Http/Controllers/Api/Auth/AuthController.php",
+          "note": "Log out = forget the session.",
+          "find": "public function logout(Request $request)",
+          "show": 7
+        }
+      ],
+      "challenge": "Change MAX_ATTEMPTS to 3 and the lock time to 120 seconds, then try it."
     },
     {
       "number": 48,
       "module": 6,
+      "built": true,
       "title": "Who am I? GET /api/user",
-      "built": false
+      "goal": "Ask Laravel who is logged in: 200 with the user, or 401 for guests.",
+      "flow": "axios.get('/api/user') + session cookie → auth:sanctum → AuthController@me → { user: { name, roles, permissions } }",
+      "files": [
+        {
+          "file": "routes/api.php",
+          "note": "Only inside the auth:sanctum group.",
+          "find": "Route::get('/user', [AuthController::class, 'me']);",
+          "show": 1
+        },
+        {
+          "file": "app/Http/Controllers/Api/Auth/AuthController.php",
+          "note": "The safe fields only — never the password hash.",
+          "find": "private function userData(User $user): array",
+          "show": 10
+        },
+        {
+          "file": "resources/js/levels/Level48.vue",
+          "note": "200 or 401.",
+          "find": "async function whoAmI()",
+          "show": 10
+        }
+      ],
+      "challenge": "Add 'created_at' to userData() and show \"member since\" on this level."
     },
     {
       "number": 49,
       "module": 6,
+      "built": true,
       "title": "Protect API routes (auth:sanctum) and pages (router guard)",
-      "built": false
+      "goal": "Two locks: the API answers 401 to guests, and protected pages send guests to /login and back.",
+      "flow": "/demo/account (meta.requiresAuth) → router.beforeEach → auth.fetchUser() → guest? → /login?redirect=/demo/account → log in → back",
+      "files": [
+        {
+          "file": "routes/api.php",
+          "note": "The real lock: every route in here needs a login.",
+          "find": "Route::middleware('auth:sanctum')->group(function () {",
+          "show": 1
+        },
+        {
+          "file": "resources/js/router.js",
+          "note": "Mark a page as \"login needed\".",
+          "find": "meta: { requiresAuth: true } },",
+          "show": 1
+        },
+        {
+          "file": "resources/js/router.js",
+          "note": "The guard: ask once, then redirect.",
+          "find": "if (to.meta.requiresAuth || to.meta.guestOnly) {",
+          "show": 13
+        },
+        {
+          "file": "resources/js/pages/Login.vue",
+          "note": "Go back to where you wanted to be.",
+          "find": "function done()",
+          "show": 5
+        },
+        {
+          "file": "resources/js/types/vue-router.d.ts",
+          "note": "Typed meta, so the editor knows requiresAuth.",
+          "find": "requiresAuth?: boolean;",
+          "show": 1
+        }
+      ],
+      "challenge": "Protect /secret (level 26) with requiresAuth too, so it needs the key AND a login."
     },
     {
       "number": 50,
       "module": 6,
+      "built": true,
       "title": "Auth store in Pinia",
-      "built": false
+      "goal": "Keep \"who is logged in\" in one setup-style Pinia store that the header, router and pages share.",
+      "flow": "App.vue → auth.fetchUser() once → user ref → isLoggedIn / can() / hasRole() → UserMenu.vue updates by itself",
+      "files": [
+        {
+          "file": "resources/js/stores/auth.js",
+          "note": "The state and computed values.",
+          "find": "const user = ref(null);",
+          "show": 4
+        },
+        {
+          "file": "resources/js/stores/auth.js",
+          "note": "UI helpers for permissions.",
+          "find": "const can = (permission)",
+          "show": 2
+        },
+        {
+          "file": "resources/js/stores/auth.js",
+          "note": "Two callers at once → one request.",
+          "find": "function fetchUser()",
+          "show": 11
+        },
+        {
+          "file": "resources/js/App.vue",
+          "note": "Ask once when the app starts.",
+          "find": "if (!auth.checked) auth.fetchUser();",
+          "show": 1
+        },
+        {
+          "file": "resources/js/components/auth/UserMenu.vue",
+          "note": "The header just reads the store.",
+          "find": "<div v-if=\"auth.isLoggedIn\"",
+          "show": 4
+        }
+      ],
+      "challenge": "Add a computed isAdmin to the store and show an \"Admin\" badge in the header."
     },
     {
       "number": 51,
       "module": 6,
-      "title": "Policies: who may edit a deal",
-      "built": false
+      "built": true,
+      "title": "Policies and gates: who may edit a deal",
+      "goal": "Only the owner (or an admin) may edit or delete a deal; a gate guards a page that is not about one model.",
+      "flow": "PUT /api/owned-deals/{id} → Gate::authorize('update', $deal) → DealPolicy@update → 403 or save.  GET /api/lab-stats → Gate::define('see-lab-stats')",
+      "files": [
+        {
+          "file": "app/Policies/DealPolicy.php",
+          "note": "Policy: rules for ONE model, per deal.",
+          "find": "public function update(User $user, Deal $deal): bool",
+          "show": 4
+        },
+        {
+          "file": "app/Http/Controllers/Api/OwnedDealController.php",
+          "note": "Ask the policy before changing anything.",
+          "find": "Gate::authorize('update', $deal);",
+          "show": 1
+        },
+        {
+          "file": "app/Http/Controllers/Api/OwnedDealController.php",
+          "note": "Send \"may I?\" answers to Vue.",
+          "find": "'can' => [",
+          "show": 4
+        },
+        {
+          "file": "app/Providers/AppServiceProvider.php",
+          "note": "Gate: one named yes/no rule.",
+          "find": "Gate::define('see-lab-stats'",
+          "show": 1
+        },
+        {
+          "file": "resources/js/levels/Level51.vue",
+          "note": "Show the 403 inline (quiet = no toast).",
+          "find": "async function edit(deal)",
+          "show": 12
+        },
+        {
+          "file": "app/Models/Deal.php",
+          "note": "A deal belongs to a user (new user_id column).",
+          "find": "public function user()",
+          "show": 4
+        }
+      ],
+      "challenge": "Add a 'feature' gate that only admins pass, and use it for a new GET /api/featured route."
     },
     {
       "number": 52,
       "module": 6,
+      "built": true,
       "title": "Package: spatie/laravel-permission — roles and permissions",
-      "built": false,
+      "goal": "Give users roles (admin / editor / viewer) that bundle permissions, and protect a route with a permission.",
+      "flow": "AuthLabSeeder → Permission::findOrCreate → Role::findOrCreate()->syncPermissions → $user->syncRoles → ->middleware('permission:users.view')",
+      "files": [
+        {
+          "file": "app/Models/User.php",
+          "note": "The trait adds assignRole(), hasRole(), can() for permissions.",
+          "find": "use HasFactory, HasRoles, Notifiable;",
+          "show": 1
+        },
+        {
+          "file": "database/seeders/AuthLabSeeder.php",
+          "note": "Permissions, then roles.",
+          "find": "Permission::findOrCreate($name, 'web');",
+          "show": 7
+        },
+        {
+          "file": "bootstrap/app.php",
+          "note": "Middleware names for routes.",
+          "find": "'role' => RoleMiddleware::class,",
+          "show": 3
+        },
+        {
+          "file": "routes/api.php",
+          "note": "Only users with this permission.",
+          "find": "->middleware('permission:users.view');",
+          "show": 1
+        },
+        {
+          "file": "app/Policies/DealPolicy.php",
+          "note": "Policies can ask for permissions too.",
+          "find": "return $user->can('deals.create');",
+          "show": 1
+        }
+      ],
+      "challenge": "Add a \"moderator\" role with deals.edit-any (but not delete-any) and a demo user for it in AuthLabSeeder.",
       "package": {
-        "name": "spatie/laravel-permission"
+        "name": "spatie/laravel-permission",
+        "side": "composer",
+        "install": "composer require spatie/laravel-permission"
       }
     },
     {
       "number": 53,
       "module": 6,
+      "built": true,
       "title": "Show or hide buttons by permission",
-      "built": false
+      "goal": "Hide what a user may not do — and prove the server still refuses when the button is clicked anyway.",
+      "flow": "auth.can('deals.create') + deal.can.delete (from the policy) → v-if on buttons → \"show hidden buttons\" → click → 403 from the server",
+      "files": [
+        {
+          "file": "resources/js/levels/Level53.vue",
+          "note": "From the store: a permission.",
+          "find": "v-if=\"auth.can('deals.create') || showAll\"",
+          "show": 1
+        },
+        {
+          "file": "resources/js/levels/Level53.vue",
+          "note": "From the server: the policy answer for this deal.",
+          "find": "v-if=\"deal.can.delete || showAll\"",
+          "show": 1
+        },
+        {
+          "file": "resources/js/levels/Level53.vue",
+          "note": "The server still says no.",
+          "find": "async function run(action)",
+          "show": 10
+        },
+        {
+          "file": "app/Http/Controllers/Api/OwnedDealController.php",
+          "note": "The real check.",
+          "find": "Gate::authorize('delete', $deal);",
+          "show": 1
+        }
+      ],
+      "challenge": "Hide the Delete button with auth.hasRole('admin') instead — then explain why deal.can.delete is the better choice."
     },
     {
       "number": 54,
       "module": 6,
+      "built": true,
       "title": "Handle 401 and 403 everywhere (axios interceptor)",
-      "built": false
+      "goal": "One axios interceptor reacts to 401, 403, 419 and 429 for the whole app, with a toast.",
+      "flow": "any axios call fails → lib/httpErrors.js → 401: clear auth + /login on protected pages · 403/419/429: toast → your own catch() still runs",
+      "files": [
+        {
+          "file": "resources/js/app.js",
+          "note": "Install the interceptor once.",
+          "find": "setupHttpErrors(router);",
+          "show": 1
+        },
+        {
+          "file": "resources/js/lib/httpErrors.js",
+          "note": "Every failed response passes here.",
+          "find": "(error) => {",
+          "show": 26
+        },
+        {
+          "file": "resources/js/stores/toast.js",
+          "note": "The toast messages.",
+          "find": "function show(text",
+          "show": 5
+        },
+        {
+          "file": "resources/js/components/ToastHost.vue",
+          "note": "Draws them, once, in App.vue.",
+          "find": "<TransitionGroup",
+          "show": 1
+        },
+        {
+          "file": "resources/js/stores/auth.js",
+          "note": "quiet: true = \"I handle this one myself\".",
+          "find": ".get('/api/user', { quiet: true })",
+          "show": 1
+        }
+      ],
+      "challenge": "Add a case for 500 errors: a red toast \"Server error — check storage/logs/laravel.log\"."
     },
     {
       "number": 55,
       "module": 6,
-      "title": "Package: Laravel Socialite — \"Login with Google/GitHub\"",
-      "built": false,
+      "built": true,
+      "title": "Package: Laravel Socialite — \"Login with Google/GitHub\" (optional, needs your keys)",
+      "goal": "Log in with a GitHub or Google account. Without keys in .env, the level explains the setup instead of breaking.",
+      "flow": "<a href=\"/auth/github/redirect\"> → SocialController@redirect → GitHub → /auth/github/callback → find/create user → Auth::login → /levels/55?social=ok",
+      "files": [
+        {
+          "file": "routes/web.php",
+          "note": "Normal web routes (full page visits, not axios).",
+          "find": "Route::get('/auth/{provider}/redirect'",
+          "show": 2
+        },
+        {
+          "file": "app/Http/Controllers/Auth/SocialController.php",
+          "note": "No keys? Explain instead of crashing.",
+          "find": "public function redirect(string $provider)",
+          "show": 10
+        },
+        {
+          "file": "app/Http/Controllers/Auth/SocialController.php",
+          "note": "Find or create the user, then log in.",
+          "find": "$user = User::firstOrCreate(",
+          "show": 12
+        },
+        {
+          "file": "config/services.php",
+          "note": "Keys come from .env.",
+          "find": "'github' => [",
+          "show": 4
+        },
+        {
+          "file": "resources/js/levels/Level55.vue",
+          "note": "The buttons are plain links.",
+          "find": ":href=\"`/auth/${p.id}/redirect`\"",
+          "show": 1
+        }
+      ],
+      "challenge": "Create a free GitHub OAuth App, put its keys in .env and log in with GitHub. Then show the user's avatar (getAvatar()).",
       "package": {
-        "name": "laravel/socialite"
+        "name": "laravel/socialite",
+        "side": "composer",
+        "install": "composer require laravel/socialite"
       }
     },
     {

@@ -3,6 +3,8 @@
 /*
  * DatabaseSeeder — fills an empty database with sample deals.
  * Run with: php artisan migrate --seed   (only on a fresh lab database)
+ * Already have a lab database? Add just the module 6 demo users with:
+ *     php artisan db:seed --class=AuthLabSeeder
  */
 
 namespace Database\Seeders;
@@ -26,5 +28,8 @@ class DatabaseSeeder extends Seeder
         foreach ($deals as $deal) {
             Deal::create($deal);
         }
+
+        // Module 6: roles, permissions and the 3 demo users
+        $this->call(AuthLabSeeder::class);
     }
 }

@@ -4,6 +4,7 @@
 -->
 <script setup>
 import CodeBlock from './CodeBlock.vue';
+import { vEditorLink } from '../directives/editorLink'; // <script setup>: a vXxx import = the v-xxx directive
 
 const { files } = defineProps({
     files: { type: Array, required: true },
@@ -19,8 +20,11 @@ const { files } = defineProps({
             </span>
             <div class="min-w-0 flex-1">
                 <p class="text-sm">
-                    <!-- Ctrl/Cmd + click opens that exact line in VS Code -->
-                    <a :href="file.url" class="link font-mono break-all" title="Open in VS Code">
+                    <!-- A normal click opens that exact line in VS Code (a vscode:// link).
+                         Ctrl+click is only for file:line text in the VS Code terminal; in the browser it opens a useless background tab.
+                         Firefox may ask "Open Visual Studio Code?" the first time: allow it once.
+                         v-editor-link catches Ctrl/Cmd/middle clicks, opens the link anyway and shows a tip once. -->
+                    <a v-editor-link :href="file.url" class="link font-mono break-all" title="Click to open in VS Code" data-test="editor-link">
                         {{ file.file }}<span v-if="file.line">:{{ file.line }}</span>
                     </a>
                     <span v-if="!file.exists" class="ml-2 text-danger">(file missing)</span>

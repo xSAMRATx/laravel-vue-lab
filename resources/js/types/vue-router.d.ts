@@ -9,6 +9,10 @@ declare module 'vue-router' {
     interface RouteMeta {
         /** The page is only open after level 26's "key" is saved in localStorage. */
         needsKey?: boolean;
+        /** Only logged-in users (level 49). Guests are sent to /login?redirect=… */
+        requiresAuth?: boolean;
+        /** Only guests, e.g. the login page. Logged-in users are sent on. */
+        guestOnly?: boolean;
     }
 }
 

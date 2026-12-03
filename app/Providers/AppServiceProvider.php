@@ -2,7 +2,9 @@
 
 namespace App\Providers;
 
+use App\Models\User;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -22,5 +24,9 @@ class AppServiceProvider extends ServiceProvider
         // By default API Resources wrap JSON in {"data": ...}. We turn that off so the
         // beginner levels get plain arrays/objects: [{...}, {...}] instead of {"data": [...]}.
         JsonResource::withoutWrapping();
+
+        // A GATE (level 51): one named yes/no rule that isn't about a single model.
+        // Here: only "lab staff" (emails ending in @lab.test) may see the stats. Used by LabStatsController.
+        Gate::define('see-lab-stats', fn (User $user) => str_ends_with($user->email, '@lab.test'));
     }
 }

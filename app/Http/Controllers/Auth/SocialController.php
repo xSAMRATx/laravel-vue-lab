@@ -1,0 +1,74 @@
+<?php
+
+/*
+ * SocialController — "Login with GitHub / Google" with Laravel Socialite (level 55, optional).
+ * Flow: Vue link → GET /auth/github/redirect (web route, full page) → GitHub's login page
+ *       → GitHub sends you back to /auth/github/callback?code=… → Socialite swaps the code for your profile
+ *       → we find or create the User → Auth::login() → back to /levels/55?social=ok
+ * No keys in .env? We send you back with ?social=missing-keys and the level explains the setup.
+ */
+
+namespace App\Http\Controllers\Auth;
+
+use App\Http\Controllers\Controller;
+use App\Models\User;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
+use Laravel\Socialite\Facades\Socialite;
+use Spatie\Permission\Models\Role;
+use Throwable;
+
+class SocialController extends Controller
+{
+    // Step 1: off to GitHub / Google
+    public function redirect(string $provider)
+    {
+        if (! $this->hasKeys($provider)) {
+            return redirect('/levels/55?social=missing-keys&provider='.$provider);
+        }
+
+        return $this->driver($provider)->redirect();
+    }
+
+    // Step 2: they send the user back here
+    public function callback(string $provider)
+    {
+        if (! $this->hasKeys($provider)) {
+            return redirect('/levels/55?social=missing-keys&provider='.$provider);
+        }
+
+        try {
+            $social = $this->driver($provider)->user(); // name, email, avatar… from GitHub/Google
+        } catch (Throwable) {
+            return redirect('/levels/55?social=failed&provider='.$provider); // cancelled, expired code…
+        }
+
+        // Same email = same person. GitHub may hide the email, so make a stand-in one.
+        $email = $social->getEmail() ?: $social->getId().'@'.$provider.'.lab';
+
+        $user = User::firstOrCreate(
+            ['email' => $email],
+            ['name' => $social->getName() ?: $social->getNickname() ?: 'New user', 'password' => Str::password(32)],
+        );
+
+        if ($user->wasRecentlyCreated && Role::where('name', 'editor')->exists()) {
+            $user->assignRole('editor'); // same as a normal register (level 46)
+        }
+
+        Auth::guard('web')->login($user, remember: true);
+        request()->session()->regenerate();
+
+        return redirect('/levels/55?social=ok&provider='.$provider);
+    }
+
+    private function hasKeys(string $provider): bool
+    {
+        return filled(config("services.{$provider}.client_id")) && filled(config("services.{$provider}.client_secret"));
+    }
+
+    // The callback URL is built from the host you are on, e.g. http://localhost:8000/auth/github/callback
+    private function driver(string $provider)
+    {
+        return Socialite::driver($provider)->redirectUrl(url("/auth/{$provider}/callback"));
+    }
+}

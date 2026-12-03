@@ -6,15 +6,21 @@
  * Tip: `php artisan route:list --path=api` shows them all.
  */
 
+use App\Http\Controllers\Api\Auth\AuthController;
+use App\Http\Controllers\Api\AuthLabStatusController;
 use App\Http\Controllers\Api\DealController;
+use App\Http\Controllers\Api\LabStatsController;
 use App\Http\Controllers\Api\LevelController;
+use App\Http\Controllers\Api\OwnedDealController;
 use App\Http\Controllers\Api\ProgressController;
+use App\Http\Controllers\Api\RoleController;
 use Illuminate\Support\Facades\Route;
 
 // The level list for the Home page and every level page.
 Route::get('/levels', [LevelController::class, 'index']);
 
-// Progress: which levels are done.
+// Progress: which levels are done. Open to guests on purpose: the lab runs on your own PC,
+// so you can learn levels 1–44 without logging in.
 Route::get('/progress', [ProgressController::class, 'index']);
 Route::post('/progress/{level}', [ProgressController::class, 'store'])->whereNumber('level');
 Route::delete('/progress/{level}', [ProgressController::class, 'destroy'])->whereNumber('level');
@@ -22,3 +28,29 @@ Route::delete('/progress/{level}', [ProgressController::class, 'destroy'])->wher
 // Deals CRUD (module 2). apiResource creates 5 routes in one line:
 // GET /deals (index), POST /deals (store), GET /deals/{deal} (show), PUT /deals/{deal} (update), DELETE /deals/{deal} (destroy)
 Route::apiResource('deals', DealController::class);
+
+// ---------- Module 6: login, roles and permissions ----------
+
+// What is set up on this PC (demo users? Socialite keys?) — the auth levels read this.
+Route::get('/auth-lab/status', AuthLabStatusController::class);
+Route::get('/roles', [RoleController::class, 'roles']); // level 52: which role has which permissions
+
+// Register and log in (levels 46–47). Wrong passwords are rate-limited inside LoginRequest.
+Route::post('/register', [AuthController::class, 'register']);
+Route::post('/login', [AuthController::class, 'login']);
+
+// Logged-in users only (level 49). auth:sanctum = "is there a valid session cookie (or token)?"
+// No → 401 Unauthenticated, and the controller never runs.
+Route::middleware('auth:sanctum')->group(function () {
+    Route::get('/user', [AuthController::class, 'me']);          // level 48: who am I?
+    Route::post('/logout', [AuthController::class, 'logout']);   // level 47
+
+    Route::apiResource('owned-deals', OwnedDealController::class) // level 51: policies decide per deal
+        ->parameters(['owned-deals' => 'deal'])                   // so the controller gets Deal $deal
+        ->except('show');
+
+    Route::get('/lab-stats', LabStatsController::class);          // level 51: a gate
+
+    // level 52: a whole route protected by a spatie permission → 403 for everyone without it
+    Route::get('/users', [RoleController::class, 'users'])->middleware('permission:users.view');
+});
