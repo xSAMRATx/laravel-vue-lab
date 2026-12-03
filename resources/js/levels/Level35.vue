@@ -32,7 +32,7 @@ const big = ref(false);
             <button type="button" class="tap-32 rounded-lg bg-subtle text-xs" data-test="tap-small">32</button>
             <button
                 type="button"
-                class="rounded-lg bg-brand-600 text-xs text-white transition-all"
+                class="rounded-lg bg-brand-700 text-xs text-white transition-all"
                 :class="big ? 'tap-64' : 'tap-44'"
                 data-test="tap-toggle"
                 @click="big = !big"

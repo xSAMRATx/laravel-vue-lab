@@ -8,7 +8,15 @@ import path from 'node:path';
 
 // Full path, because the server runs from public/ and a relative path would point to the wrong file.
 const e2eDb = path.resolve('database/e2e.sqlite');
-const env = `APP_ENV=testing DB_DATABASE=${e2eDb} ELEMENT_FLOW_ENABLED=false DEBUGBAR_ENABLED=false TELESCOPE_ENABLED=false`;
+// Settings for the test server. Passed with webServer.env (not "A=1 php ..." in the command),
+// so `npm run test:e2e` works the same in Git Bash, Windows cmd, PowerShell and Linux.
+const env = {
+    APP_ENV: 'testing',
+    DB_DATABASE: e2eDb,
+    ELEMENT_FLOW_ENABLED: 'false',
+    DEBUGBAR_ENABLED: 'false',
+    TELESCOPE_ENABLED: 'false',
+};
 
 export default defineConfig({
     testDir: 'tests/e2e',
@@ -17,7 +25,8 @@ export default defineConfig({
     use: { baseURL: 'http://127.0.0.1:8123', testIdAttribute: 'data-test' }, // our components use data-test="..."
     // --no-reload matters: without it `artisan serve` drops our DB_DATABASE and the tests would use your real database.
     webServer: {
-        command: `php -r "touch('database/e2e.sqlite');" && ${env} php artisan migrate:fresh --seed --force && ${env} php artisan serve --port=8123 --no-reload`,
+        command: `php -r "touch('database/e2e.sqlite');" && php artisan migrate:fresh --seed --force && php artisan serve --port=8123 --no-reload`,
+        env,
         url: 'http://127.0.0.1:8123/up',
         reuseExistingServer: false,
         timeout: 60_000,

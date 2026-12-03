@@ -52,8 +52,8 @@
     --color-surface: var(--color-white);      /* cards, inputs     → bg-surface  */
     --color-subtle: var(--color-slate-100);   /* quiet boxes       → bg-subtle   */
     --color-ink: var(--color-slate-800);      /* main text         → text-ink    */
-    --color-muted: var(--color-slate-500);    /* secondary text    → text-muted  */
-    --color-faint: var(--color-slate-400);    /* hints, numbers    → text-faint  */
+    --color-muted: var(--color-slate-600);    /* secondary text    → text-muted  */
+    --color-faint: var(--color-slate-500);    /* hints, numbers    → text-faint  (still readable: ≈4.5:1) */
     --color-line: var(--color-slate-200);     /* borders, dividers → border-line */
     --color-accent: var(--color-emerald-700); /* links             → text-accent */
     --color-danger: var(--color-red-600);     /* errors            → text-danger */
@@ -93,8 +93,8 @@
     --color-surface: var(--color-slate-900);
     --color-subtle: var(--color-slate-800);
     --color-ink: var(--color-slate-100);
-    --color-muted: var(--color-slate-400);
-    --color-faint: var(--color-slate-500);
+    --color-muted: var(--color-slate-300);
+    --color-faint: var(--color-slate-400); /* slate-500 was too dark to read on these backgrounds */
     --color-line: rgb(255 255 255 / 0.1);
     --color-accent: var(--color-emerald-400);
     --color-danger: var(--color-red-400);
@@ -146,7 +146,8 @@
             disabled:pointer-events-none disabled:opacity-50;
     }
     .btn-primary {
-        @apply bg-brand-600 text-white shadow-sm shadow-brand-600/25 hover:bg-brand-500 hover:shadow-glow;
+        /* brand-700, not 600: white text on emerald-600 is too low-contrast to read comfortably */
+        @apply bg-brand-700 text-white shadow-sm shadow-brand-700/25 hover:bg-brand-800 hover:shadow-glow;
     }
     .btn-secondary {
         @apply bg-surface text-ink shadow-xs ring-1 ring-line ring-inset hover:bg-subtle;

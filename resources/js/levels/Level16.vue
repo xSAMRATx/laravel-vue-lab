@@ -25,7 +25,7 @@ async function destroy(id) {
         <li v-for="deal in deals" :key="deal.id" class="flex items-center justify-between py-2">
             <span>{{ deal.title }}</span>
             <span v-if="askingId === deal.id" class="flex gap-2 text-sm">
-                <button type="button" class="rounded bg-red-600 px-2 py-0.5 text-white" @click="destroy(deal.id)">Sure? Delete</button>
+                <button type="button" class="btn btn-danger btn-sm" @click="destroy(deal.id)">Sure? Delete</button>
                 <button type="button" class="text-muted" @click="askingId = null">Keep</button>
             </span>
             <button v-else type="button" class="text-sm text-danger hover:underline" @click="askingId = deal.id">Delete</button>

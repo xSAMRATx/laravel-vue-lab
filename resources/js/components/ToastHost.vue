@@ -9,7 +9,7 @@ const toast = useToastStore();
 
 const tones = {
     info: 'bg-surface text-ink ring-line',
-    success: 'bg-brand-600 text-white ring-brand-700',
+    success: 'bg-brand-700 text-white ring-brand-800',
     danger: 'bg-red-600 text-white ring-red-700 dark:bg-red-500',
     warning: 'bg-amber-400 text-amber-950 ring-amber-500',
 };

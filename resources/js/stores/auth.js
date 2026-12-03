@@ -27,7 +27,7 @@ export const useAuthStore = defineStore('auth', () => {
         pending ??= axios
             .get('/api/user', { quiet: true })
             .then(({ data }) => (user.value = data.user))
-            .catch(() => (user.value = null)) // 401 → nobody is logged in
+            .catch(() => (user.value = null)) // 401 → nobody is logged in (DevTools shows a red "401" line for guests: normal, not a bug)
             .finally(() => {
                 checked.value = true;
                 pending = null;

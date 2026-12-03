@@ -58,7 +58,9 @@ router.beforeEach(async (to) => {
             return { name: 'login', query: { redirect: to.fullPath } };
         }
         if (to.meta.guestOnly && auth.isLoggedIn) {
-            return to.query.redirect || '/levels/49'; // already logged in → no need for the login page
+            // already logged in → no need for the login page. Only follow our own paths, like Login.vue does.
+            const target = String(to.query.redirect || '');
+            return target.startsWith('/') && !target.startsWith('//') ? target : '/levels/49';
         }
     }
     // returning nothing = "go ahead"

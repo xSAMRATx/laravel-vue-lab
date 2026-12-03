@@ -51,7 +51,7 @@ const liked = ref(false);
                 <button
                     type="button"
                     :data-state="open ? 'open' : 'closed'"
-                    class="rounded-lg px-3 py-1.5 text-sm ring-1 ring-line data-[state=open]:bg-brand-600 data-[state=open]:text-white"
+                    class="rounded-lg px-3 py-1.5 text-sm ring-1 ring-line data-[state=open]:bg-brand-700 data-[state=open]:text-white"
                     data-test="data-state"
                     @click="open = !open"
                 >

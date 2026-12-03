@@ -27,6 +27,7 @@ class AppServiceProvider extends ServiceProvider
 
         // A GATE (level 51): one named yes/no rule that isn't about a single model.
         // Here: only "lab staff" (emails ending in @lab.test) may see the stats. Used by LabStatsController.
+        // (Fine for a demo. In a real app check a role or permission instead: anyone can type any email.)
         Gate::define('see-lab-stats', fn (User $user) => str_ends_with($user->email, '@lab.test'));
     }
 }
