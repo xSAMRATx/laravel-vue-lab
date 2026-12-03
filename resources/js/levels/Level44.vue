@@ -32,7 +32,7 @@ const bookedBy = ref('');
             type="button"
             role="tab"
             :aria-selected="topic.id === activeId"
-            class="rounded-lg px-2.5 py-1 text-xs font-medium text-muted ring-1 ring-line transition hover:text-ink aria-selected:bg-brand-600 aria-selected:text-white aria-selected:ring-brand-600"
+            class="rounded-lg px-2.5 py-1 text-xs font-medium text-muted ring-1 ring-line transition hover:text-ink aria-selected:bg-brand-700 aria-selected:text-white aria-selected:ring-brand-700"
             :data-test="`topic-${topic.id}`"
             @click="activeId = topic.id"
         >

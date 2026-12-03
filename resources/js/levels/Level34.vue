@@ -54,6 +54,6 @@ const semantic = [
     <div class="mt-6 flex flex-wrap items-center gap-3">
         <!-- Tokens also cover radius and shadows: rounded-card, shadow-soft, shadow-glow -->
         <div class="rounded-card bg-surface p-4 text-sm shadow-soft ring-1 ring-line">rounded-card + shadow-soft</div>
-        <div class="rounded-card bg-brand-600 p-4 text-sm text-white shadow-glow">shadow-glow</div>
+        <div class="rounded-card bg-brand-700 p-4 text-sm text-white shadow-glow">shadow-glow</div>
     </div>
 </template>

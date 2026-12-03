@@ -1,7 +1,7 @@
 <!--
   Level 26 — Navigation guards: block a page until a condition is met
   router.beforeEach in router.js runs before EVERY page change. Pages with meta: { needsKey: true } need the key.
-  Real apps use the same idea for "logged in only" pages (module 5).
+  Real apps use the same idea for "logged in only" pages (module 6, level 49).
 -->
 <script setup>
 import { ref } from 'vue';

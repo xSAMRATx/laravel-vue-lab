@@ -3,7 +3,11 @@
 /*
  * DealController — answers the /api/deals requests that the Vue pages send with axios.
  * Flow: Vue (axios) → routes/api.php → this controller → Deal model (SQL) → DealResource → JSON back to Vue.
- * Used by levels 13–18 and the Pinia store in level 30.
+ * Used by levels 11–18 and the Pinia store in level 30.
+ *
+ * These routes are open to guests, so they only work with "lab deals" (no owner).
+ * Deals that BELONG to someone are changed through /api/owned-deals instead, where login
+ * and DealPolicy decide who may do what (level 51). Otherwise a guest could edit them here.
  */
 
 namespace App\Http\Controllers\Api;
@@ -19,7 +23,7 @@ class DealController extends Controller
     // GET /api/deals → list of deals (newest first)
     public function index()
     {
-        $deals = Deal::query()->latest('id')->limit(50)->get(); // limit for now; real pagination is module 6
+        $deals = Deal::query()->whereNull('user_id')->latest('id')->limit(50)->get(); // limit for now; real pagination is module 7
 
         return DealResource::collection($deals);
     }
@@ -28,6 +32,8 @@ class DealController extends Controller
     // and answers 404 by itself if it does not exist.
     public function show(Deal $deal)
     {
+        $this->onlyLabDeals($deal);
+
         return new DealResource($deal);
     }
 
@@ -43,6 +49,8 @@ class DealController extends Controller
     // PUT /api/deals/{deal} → update an existing deal.
     public function update(UpdateDealRequest $request, Deal $deal)
     {
+        $this->onlyLabDeals($deal);
+
         $deal->update($request->validated());
 
         return new DealResource($deal);
@@ -51,8 +59,16 @@ class DealController extends Controller
     // DELETE /api/deals/{deal} → delete. 204 = "done, nothing to send back".
     public function destroy(Deal $deal)
     {
+        $this->onlyLabDeals($deal);
+
         $deal->delete();
 
         return response()->noContent();
+    }
+
+    // A deal with an owner is not a "lab deal": answer 404, as if it isn't here (see the note at the top).
+    private function onlyLabDeals(Deal $deal): void
+    {
+        abort_if($deal->user_id !== null, 404);
     }
 }

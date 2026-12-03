@@ -25,7 +25,7 @@ const seats = ref(3);
 
     <!-- v-if / v-else-if / v-else chain, like if/elseif/else in PHP -->
     <p v-if="seats === 0" class="mt-2 font-semibold text-danger">Sold out</p>
-    <p v-else-if="seats < 5" class="mt-2 font-semibold text-amber-600 dark:text-amber-300">Hurry, only {{ seats }} left!</p>
+    <p v-else-if="seats < 5" class="mt-2 font-semibold text-amber-700 dark:text-amber-300">Hurry, only {{ seats }} left!</p>
     <p v-else class="mt-2 text-accent">Plenty of seats</p>
 
     <!-- v-show: always in the page, just hidden. Good for things you toggle very often. -->

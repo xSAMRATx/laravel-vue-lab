@@ -43,8 +43,10 @@ class SocialController extends Controller
             return redirect('/levels/55?social=failed&provider='.$provider); // cancelled, expired code…
         }
 
-        // Same email = same person. GitHub may hide the email, so make a stand-in one.
-        $email = $social->getEmail() ?: $social->getId().'@'.$provider.'.lab';
+        // Same VERIFIED email = same person. An unverified email could be typed in by anyone, and
+        // would let them log in to YOUR account here, so we never match on it. No verified email
+        // (GitHub can hide it)? Then this becomes a new, separate account with a stand-in email.
+        $email = $this->verifiedEmail($provider, $social) ?: $social->getId().'@'.$provider.'.lab';
 
         $user = User::firstOrCreate(
             ['email' => $email],
@@ -59,6 +61,17 @@ class SocialController extends Controller
         request()->session()->regenerate();
 
         return redirect('/levels/55?social=ok&provider='.$provider);
+    }
+
+    // GitHub: Socialite already returns only your primary, VERIFIED email (it reads /user/emails).
+    // Google: the profile says so itself in "email_verified".
+    private function verifiedEmail(string $provider, $social): ?string
+    {
+        if ($provider === 'google' && ! ($social->getRaw()['email_verified'] ?? false)) {
+            return null;
+        }
+
+        return $social->getEmail();
     }
 
     private function hasKeys(string $provider): bool

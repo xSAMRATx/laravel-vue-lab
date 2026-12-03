@@ -69,8 +69,23 @@ class Levels
         }
 
         // Clickable link that opens the exact line in VS Code (same idea as Flow Tracer).
-        $entry['url'] = 'vscode://file/'.str_replace('\\', '/', $path).($entry['line'] ? ':'.$entry['line'] : '');
+        $entry['url'] = self::editorUrl($path, $entry['line']);
 
         return $entry;
+    }
+
+    // Build a VS Code link that works on both of your PCs:
+    //   Windows  D:\SAMRAT\PROJECTS\lab\routes\api.php → vscode://file/D:/SAMRAT/PROJECTS/lab/routes/api.php:12
+    //   Linux    /home/samrat/www/lab/routes/api.php   → vscode://file/home/samrat/www/lab/routes/api.php:12
+    // (Flow Tracer builds its links the same way.) The path comes from base_path(), i.e. wherever the
+    // project is on THIS PC, so no setting is needed.
+    public static function editorUrl(string $path, ?int $line = null): string
+    {
+        $path = ltrim(str_replace('\\', '/', $path), '/'); // Windows "\" → "/", and no "//" on Linux
+
+        // Spaces and other special characters must be %-encoded in a link; "/" and the "D:" colon stay readable.
+        $path = str_replace(['%2F', '%3A'], ['/', ':'], rawurlencode($path));
+
+        return 'vscode://file/'.$path.($line ? ':'.$line : '');
     }
 }

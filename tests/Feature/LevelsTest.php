@@ -74,4 +74,21 @@ class LevelsTest extends TestCase
         $this->assertStringContainsString('const name', $first['code']);
         $this->assertStringStartsWith('vscode://file/', $first['url']);
     }
+
+    // The VS Code links must work on Windows (D:\...) and Linux (/home/...), even with spaces in a folder name.
+    public function test_editor_links_work_for_windows_and_linux_paths(): void
+    {
+        $this->assertSame(
+            'vscode://file/D:/SAMRAT/PROJECTS/laravel-vue-lab/routes/api.php:12',
+            Levels::editorUrl('D:\\SAMRAT\\PROJECTS\\laravel-vue-lab\\routes\\api.php', 12),
+        );
+        $this->assertSame(
+            'vscode://file/home/samrat/www/laravel-vue-lab/routes/api.php:12',
+            Levels::editorUrl('/home/samrat/www/laravel-vue-lab/routes/api.php', 12),
+        );
+        $this->assertSame(
+            'vscode://file/D:/My%20Projects/lab/app.js',
+            Levels::editorUrl('D:\\My Projects\\lab\\app.js'),
+        );
+    }
 }

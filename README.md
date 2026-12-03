@@ -57,6 +57,8 @@ npm run dev
 
 Then open **http://localhost:8000**.
 
+Or one command: `composer run dev` starts the Laravel server, a queue worker and Vite together (works on Windows too).
+
 Deleted all the sample deals? Run `php artisan migrate:fresh --seed` to get them back. This also resets your level progress.
 
 ### Login levels (module 6): demo users
@@ -300,7 +302,7 @@ npx playwright install  # once, downloads the test browsers
 npm run test:e2e        # Playwright: Chromium, Firefox and a phone screen
 ```
 
-The browser tests use their own database (`database/e2e.sqlite`), so your progress is safe.
+The browser tests use their own database (`database/e2e.sqlite`), so your progress is safe. They run the same in Git Bash, Windows cmd, PowerShell and Linux.
 
 ## License
 

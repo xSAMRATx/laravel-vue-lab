@@ -11,6 +11,7 @@ use Database\Seeders\AuthLabSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Socialite\Facades\Socialite;
 use Laravel\Socialite\Two\GithubProvider;
+use Laravel\Socialite\Two\GoogleProvider;
 use Laravel\Socialite\Two\User as SocialUser;
 use Mockery;
 use Tests\TestCase;
@@ -59,5 +60,26 @@ class SocialLoginTest extends TestCase
     public function test_unknown_provider_is_404(): void
     {
         $this->get('/auth/facebook/redirect')->assertNotFound();
+    }
+
+    // An unverified Google email must NOT log you in to the account that already uses that email.
+    public function test_unverified_google_email_never_takes_over_an_existing_account(): void
+    {
+        $this->seed(AuthLabSeeder::class);
+        config(['services.google.client_id' => 'abc', 'services.google.client_secret' => 'xyz']);
+
+        $social = (new SocialUser)
+            ->setRaw(['email_verified' => false])
+            ->map(['id' => '77', 'name' => 'Not Admin', 'email' => 'admin@lab.test']);
+        $provider = Mockery::mock(GoogleProvider::class);
+        $provider->shouldReceive('redirectUrl')->andReturnSelf();
+        $provider->shouldReceive('user')->andReturn($social);
+        Socialite::shouldReceive('driver')->with('google')->andReturn($provider);
+
+        $this->get('/auth/google/callback?code=fake')->assertRedirect('/levels/55?social=ok&provider=google');
+
+        $admin = User::where('email', 'admin@lab.test')->first();
+        $this->assertNotSame($admin->id, auth('web')->id());                 // not logged in as admin
+        $this->assertSame('77@google.lab', auth('web')->user()->email);     // a separate new account instead
     }
 }

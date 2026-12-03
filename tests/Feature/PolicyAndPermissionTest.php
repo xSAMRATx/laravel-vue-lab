@@ -113,4 +113,17 @@ class PolicyAndPermissionTest extends TestCase
     {
         $this->postJson('/api/deals', ['title' => 'Guest deal', 'price' => 500])->assertCreated()->assertJsonPath('user_id', null);
     }
+
+    // The open /api/deals routes must not become a back door around DealPolicy.
+    public function test_guests_cannot_reach_owned_deals_through_the_open_deals_api(): void
+    {
+        $deal = $this->dealOf('editor');
+
+        $this->getJson('/api/deals')->assertOk()->assertJsonMissing(['id' => $deal->id]);
+        $this->getJson("/api/deals/{$deal->id}")->assertNotFound();
+        $this->putJson("/api/deals/{$deal->id}", ['title' => 'Hacked', 'price' => 1])->assertNotFound();
+        $this->deleteJson("/api/deals/{$deal->id}")->assertNotFound();
+
+        $this->assertSame($deal->title, $deal->fresh()->title); // nothing changed
+    }
 }

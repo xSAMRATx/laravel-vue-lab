@@ -193,9 +193,8 @@ These are the things you'll notice when you move between travel-web (Nuxt 2, Boo
 - **Reactivity caveats are gone.** Vue 2 needed `this.$set(obj, 'key', v)` for new keys and couldn't see `arr[i] = v`. Vue 3 (using Proxies) sees both.
 - **Multiple root elements** are allowed in a Vue 3 template, so the extra wrapper `<div>` isn't needed.
 - **Lifecycle names:** `beforeDestroy` and `destroyed` became `beforeUnmount` and `unmounted` (`onBeforeUnmount`/`onUnmounted`).
-- **Nuxt 2 specifics** don't exist in a plain Laravel + Vue app:
-  - `asyncData`, `fetch()`, `this.$axios`, `this.$store` (Vuex) and `this.$route`.
-  - Here you use `onMounted` + axios (or TanStack Query, level 32), Pinia stores and `useRoute()`.
+- **Nuxt 2 helpers** (`asyncData`, `fetch()`, `this.$axios`) don't exist in a plain Laravel + Vue app. Here you use `onMounted` + axios (or TanStack Query, level 32).
+- **No `this` in `<script setup>`**, so `this.$store` (Vuex) becomes a Pinia store (`useDealsStore()`), and `this.$route` / `this.$router` become `useRoute()` / `useRouter()`.
 - **Options API still works in Vue 3**, so you can move code over first and rewrite it to `<script setup>` later. Level 44's `OldDealCounter.vue` is an Options API component running in this Vue 3.5 app.
 
 ---

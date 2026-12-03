@@ -12,7 +12,8 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class StoreDealRequest extends FormRequest
 {
-    // Who may send this request? Everyone for now — login and permissions arrive in module 5.
+    // Who may send this request? Everyone. The login and permission checks for owned deals
+    // happen in OwnedDealController + DealPolicy (module 6, level 51), not here.
     public function authorize(): bool
     {
         return true;

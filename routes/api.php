@@ -36,7 +36,7 @@ Route::get('/auth-lab/status', AuthLabStatusController::class);
 Route::get('/roles', [RoleController::class, 'roles']); // level 52: which role has which permissions
 
 // Register and log in (levels 46–47). Wrong passwords are rate-limited inside LoginRequest.
-Route::post('/register', [AuthController::class, 'register']);
+Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:10,1'); // max 10 sign-ups a minute per IP
 Route::post('/login', [AuthController::class, 'login']);
 
 // Logged-in users only (level 49). auth:sanctum = "is there a valid session cookie (or token)?"
