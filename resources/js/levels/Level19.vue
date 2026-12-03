@@ -45,15 +45,15 @@ const onSubmit = handleSubmit(async (values) => {
 <template>
     <form class="space-y-3" novalidate @submit="onSubmit">
         <label class="block text-sm">Title
-            <input v-model="title" v-bind="titleAttrs" data-test="vv-title" class="mt-1 block w-full rounded border px-2 py-1" :class="errors.title ? 'border-red-500' : ''" />
-            <span v-if="errors.title" class="text-red-600" data-test="vv-error-title">{{ errors.title }}</span>
+            <input v-model="title" v-bind="titleAttrs" data-test="vv-title" class="input mt-1 block w-full" :class="errors.title ? 'border-red-500 dark:border-red-400/40' : ''" />
+            <span v-if="errors.title" class="text-danger" data-test="vv-error-title">{{ errors.title }}</span>
         </label>
         <label class="block text-sm">Price (BDT)
-            <input v-model.number="price" v-bind="priceAttrs" type="number" class="mt-1 block w-40 rounded border px-2 py-1" :class="errors.price ? 'border-red-500' : ''" />
-            <span v-if="errors.price" class="block text-red-600">{{ errors.price }}</span>
+            <input v-model.number="price" v-bind="priceAttrs" type="number" class="input mt-1 block w-40" :class="errors.price ? 'border-red-500 dark:border-red-400/40' : ''" />
+            <span v-if="errors.price" class="block text-danger">{{ errors.price }}</span>
         </label>
-        <button class="rounded bg-emerald-600 px-3 py-1.5 text-white disabled:opacity-50" :disabled="isSubmitting">Save</button>
-        <span v-if="saved" class="ml-3 text-emerald-700" data-test="vv-saved">{{ saved }}</span>
+        <button class="btn btn-primary" :disabled="isSubmitting">Save</button>
+        <span v-if="saved" class="ml-3 text-accent" data-test="vv-saved">{{ saved }}</span>
     </form>
-    <p class="mt-3 text-sm text-slate-500">Type one letter in Title and click Save: the error appears instantly, without any request to Laravel.</p>
+    <p class="mt-3 text-sm text-muted">Type one letter in Title and click Save: the error appears instantly, without any request to Laravel.</p>
 </template>

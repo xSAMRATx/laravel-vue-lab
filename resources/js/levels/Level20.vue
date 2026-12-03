@@ -23,7 +23,7 @@ async function run() {
         <li>Click the button below, then choose the new <code>GET /api/deals</code> request in Debugbar's request list.</li>
         <li>Open <strong>Queries</strong>: you'll see the exact SQL DealController@index ran, and how long it took.</li>
     </ol>
-    <button type="button" class="mt-3 rounded bg-emerald-600 px-3 py-1 text-white" data-test="debugbar-run" @click="run">Send GET /api/deals</button>
-    <p v-if="result" class="mt-2 text-sm text-emerald-700">{{ result }}</p>
-    <p class="mt-3 text-sm text-slate-500">Turn it off any time with <code>DEBUGBAR_ENABLED=false</code> in .env. Never enable it on a live server.</p>
+    <button type="button" class="btn btn-primary mt-3" data-test="debugbar-run" @click="run">Send GET /api/deals</button>
+    <p v-if="result" class="mt-2 text-sm text-accent">{{ result }}</p>
+    <p class="mt-3 text-sm text-muted">Turn it off any time with <code>DEBUGBAR_ENABLED=false</code> in .env. Never enable it on a live server.</p>
 </template>

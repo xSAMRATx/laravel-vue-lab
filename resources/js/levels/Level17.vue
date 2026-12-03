@@ -29,13 +29,13 @@ onMounted(async () => {
     <div class="grid gap-4 md:grid-cols-2">
         <div>
             <p class="mb-1 text-sm font-medium">What Vue receives</p>
-            <pre class="overflow-x-auto rounded bg-slate-900 p-3 text-xs text-slate-100" data-test="json">{{ json }}</pre>
+            <pre class="whitespace-pre-wrap break-words rounded bg-code p-3 text-xs text-slate-100" data-test="json">{{ json }}</pre>
         </div>
         <table class="text-sm">
             <tbody>
                 <tr v-for="field in fields" :key="field.key" class="border-b align-top">
-                    <td class="py-1 pr-3 font-mono" :class="field.key === 'price_label' ? 'text-emerald-700' : ''">{{ field.key }}</td>
-                    <td class="py-1 text-slate-600">{{ field.from }}</td>
+                    <td class="py-1 pr-3 font-mono" :class="field.key === 'price_label' ? 'text-accent' : ''">{{ field.key }}</td>
+                    <td class="py-1 text-muted">{{ field.from }}</td>
                 </tr>
             </tbody>
         </table>

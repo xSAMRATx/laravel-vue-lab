@@ -9,6 +9,9 @@ import { RouterLink, useRoute } from 'vue-router';
 import { useLabStore } from '../stores/lab';
 import HowItWorks from '../components/HowItWorks.vue';
 import CodeBlock from '../components/CodeBlock.vue';
+import BaseButton from '../components/base/BaseButton.vue';
+import BaseCard from '../components/base/BaseCard.vue';
+import BaseBadge from '../components/base/BaseBadge.vue';
 
 const route = useRoute();
 const lab = useLabStore();
@@ -50,71 +53,72 @@ async function toggleDone() {
 </script>
 
 <template>
-    <p v-if="!lab.loaded && !lab.error" class="text-slate-500">Loading…</p>
+    <p v-if="!lab.loaded && !lab.error" class="text-muted">Loading…</p>
 
-    <div v-else-if="!level || !level.built" class="rounded-2xl bg-white p-8 text-center shadow-sm">
+    <div v-else-if="!level || !level.built" class="card p-10 text-center">
         <h1 class="text-xl font-semibold">Level {{ number }} {{ level ? `· ${level.title}` : '' }}</h1>
-        <p class="mt-1 text-slate-500">This level isn't built yet. It's on the roadmap.</p>
-        <RouterLink to="/" class="mt-4 inline-block text-emerald-700 underline">Back to all levels</RouterLink>
+        <p class="mt-1 text-muted">This level isn't built yet. It's on the roadmap.</p>
+        <BaseButton :to="{ name: 'home' }" variant="secondary" class="mt-6">Back to all levels</BaseButton>
     </div>
 
     <!-- :key makes Vue rebuild the page when you go from /levels/3 to /levels/4 -->
-    <article v-else :key="number" class="space-y-6">
+    <article v-else :key="number" class="animate-fade-in space-y-6">
         <header>
-            <p class="text-sm text-slate-500">
-                <RouterLink to="/" class="hover:underline">Levels</RouterLink>
-                · Module {{ level.module }} · Level {{ level.number }} of 100
-            </p>
-            <h1 class="mt-1 text-2xl font-bold" data-test="level-title">{{ level.title }}</h1>
-            <p class="mt-1 text-slate-600">{{ level.goal }}</p>
+            <nav class="flex flex-wrap items-center gap-2 text-sm text-muted">
+                <RouterLink to="/" class="link">Levels</RouterLink>
+                <span aria-hidden="true">/</span>
+                <span>Module {{ level.module }}</span>
+                <span aria-hidden="true">/</span>
+                <span>Level {{ level.number }} of 100</span>
+                <BaseBadge v-if="lab.isDone(number)" tone="brand">✓ done</BaseBadge>
+            </nav>
+            <h1 class="mt-3 text-2xl font-bold tracking-tight text-balance sm:text-3xl" data-test="level-title">{{ level.title }}</h1>
+            <p class="mt-2 max-w-3xl text-pretty text-muted">{{ level.goal }}</p>
         </header>
 
-        <section class="rounded-2xl border-2 border-emerald-200 bg-white p-5 shadow-sm">
-            <h2 class="mb-3 text-xs font-semibold uppercase tracking-wide text-emerald-700">Live demo</h2>
+        <BaseCard title="Live demo" tone="brand">
             <component :is="demo" v-if="demo" />
-            <p v-else class="text-red-600">Demo file {{ fileName }} is missing.</p>
-        </section>
+            <p v-else class="text-danger">Demo file {{ fileName }} is missing.</p>
+        </BaseCard>
 
         <!-- Package levels: what to install -->
-        <section v-if="level.package" class="rounded-2xl bg-sky-50 p-5" data-test="package-box">
-            <h2 class="font-semibold text-sky-900">Package: {{ level.package.name }}</h2>
-            <p class="mt-1 text-sm text-sky-900">Already installed in this lab. In your own project:</p>
-            <pre class="mt-2 overflow-x-auto rounded bg-slate-900 p-2 text-xs text-slate-100">{{ level.package.install }}</pre>
+        <section v-if="level.package" class="rounded-card bg-sky-50 p-5 ring-1 ring-sky-200 dark:bg-sky-500/10 dark:ring-sky-400/20" data-test="package-box">
+            <h2 class="font-semibold text-sky-900 dark:text-sky-100">Package: {{ level.package.name }}</h2>
+            <p class="mt-1 text-sm text-sky-900/80 dark:text-sky-100/80">Already installed in this lab. In your own project:</p>
+            <pre class="mt-3 rounded-lg bg-code p-3 font-mono text-xs whitespace-pre-wrap break-words text-slate-100">{{ level.package.install }}</pre>
         </section>
 
-        <section class="rounded-2xl bg-white p-5 shadow-sm">
-            <h2 class="mb-3 font-semibold">How this works</h2>
-            <p v-if="level.flow" class="mb-4 rounded-lg bg-slate-50 p-3 font-mono text-xs text-slate-700">{{ level.flow }}</p>
+        <BaseCard title="How this works">
+            <p v-if="level.flow" class="mb-5 rounded-xl bg-subtle p-3 font-mono text-xs leading-relaxed break-words text-ink">{{ level.flow }}</p>
             <HowItWorks :files="level.files" />
-        </section>
+        </BaseCard>
 
-        <details class="rounded-2xl bg-white p-5 shadow-sm" @toggle="loadSource">
-            <summary class="cursor-pointer font-semibold">Show the full demo code ({{ fileName.replace('../', 'resources/js/') }})</summary>
-            <CodeBlock v-if="source" :code="source" class="mt-3" />
+        <!-- <details> opens and closes without any JavaScript; open: styles it when open -->
+        <details class="group card p-5 sm:p-6" @toggle="loadSource">
+            <summary class="flex cursor-pointer list-none items-center gap-2 font-semibold marker:hidden">
+                <span class="text-faint transition group-open:rotate-90" aria-hidden="true">▶</span>
+                Show the full demo code <span class="font-mono text-xs font-normal break-all text-muted">({{ fileName.replace('../', 'resources/js/') }})</span>
+            </summary>
+            <CodeBlock v-if="source" :code="source" class="mt-4" />
         </details>
 
-        <section class="rounded-2xl bg-amber-50 p-5">
-            <h2 class="font-semibold text-amber-900">Try it</h2>
-            <p class="mt-1 text-amber-900">{{ level.challenge }}</p>
+        <section class="rounded-card bg-amber-50 p-5 ring-1 ring-amber-200 dark:bg-amber-500/10 dark:ring-amber-400/20">
+            <h2 class="font-semibold text-amber-900 dark:text-amber-100">Try it</h2>
+            <p class="mt-1 text-amber-900/90 dark:text-amber-100/90">{{ level.challenge }}</p>
         </section>
 
-        <footer class="flex flex-wrap items-center gap-3">
-            <button
-                type="button"
-                data-test="mark-done"
-                :disabled="saving"
-                class="rounded-lg px-4 py-2 font-medium disabled:opacity-50"
-                :class="lab.isDone(number) ? 'bg-emerald-100 text-emerald-800' : 'bg-emerald-600 text-white hover:bg-emerald-700'"
-                @click="toggleDone"
-            >
+        <footer class="flex flex-wrap items-center gap-3 pt-2">
+            <BaseButton data-test="mark-done" :variant="lab.isDone(number) ? 'secondary' : 'primary'" :disabled="saving" @click="toggleDone">
                 {{ lab.isDone(number) ? '✓ Done (click to undo)' : 'Mark done' }}
-            </button>
-            <RouterLink v-if="previous" :to="{ name: 'level', params: { number: previous.number } }" class="ml-auto text-sm text-slate-600 hover:underline">
-                ← Level {{ previous.number }}
-            </RouterLink>
-            <RouterLink v-if="next" :to="{ name: 'level', params: { number: next.number } }" class="text-sm text-slate-600 hover:underline" :class="previous ? '' : 'ml-auto'">
-                Level {{ next.number }} →
-            </RouterLink>
+            </BaseButton>
+            <div class="ml-auto flex gap-2">
+                <BaseButton v-if="previous" variant="ghost" size="sm" :to="{ name: 'level', params: { number: previous.number } }">
+                    ← Level {{ previous.number }}
+                </BaseButton>
+                <BaseButton v-if="next" variant="secondary" size="sm" :to="{ name: 'level', params: { number: next.number } }">
+                    Level {{ next.number }} →
+                </BaseButton>
+            </div>
         </footer>
     </article>
 </template>

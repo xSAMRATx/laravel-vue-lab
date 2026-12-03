@@ -30,52 +30,59 @@
     },
     {
       "number": 5,
-      "title": "Login, roles and permissions",
+      "title": "Tailwind CSS v4 and modern Vue 3.5",
       "from": 33,
-      "to": 45,
-      "summary": "Sanctum SPA login, protected routes, policies, spatie/laravel-permission and Socialite."
+      "to": 44,
+      "summary": "Dark mode, @theme tokens, @utility, reusable components, responsive and container queries, variants, animations — plus defineModel, useTemplateRef and an old-vs-new Vue comparison."
     },
     {
       "number": 6,
-      "title": "Real-world lists",
-      "from": 46,
-      "to": 53,
-      "summary": "Pagination, search, filters and sorting in the URL — plus spatie/laravel-query-builder and Scout."
+      "title": "Login, roles and permissions",
+      "from": 45,
+      "to": 55,
+      "summary": "Sanctum SPA login, protected API routes and pages, policies, spatie/laravel-permission and Socialite."
     },
     {
       "number": 7,
-      "title": "File uploads and images",
-      "from": 54,
-      "to": 59,
-      "summary": "Upload with progress and preview, validation, Intervention Image and Media Library."
+      "title": "Real-world lists",
+      "from": 56,
+      "to": 61,
+      "summary": "Pagination with page buttons and \"load more\", search, filters and sorting in the URL — plus spatie/laravel-query-builder and Scout."
     },
     {
       "number": 8,
-      "title": "Relationships",
-      "from": 60,
-      "to": 67,
-      "summary": "One-to-many and many-to-many in Laravel and Vue forms — plus vuedraggable and activity log."
+      "title": "File uploads and images",
+      "from": 62,
+      "to": 66,
+      "summary": "Upload with progress and preview, validation, Intervention Image and Media Library."
     },
     {
       "number": 9,
-      "title": "Queues, mail, notifications and real-time",
-      "from": 68,
-      "to": 79,
-      "summary": "Background jobs, emails, notifications and live updates with Reverb + Echo."
+      "title": "Relationships",
+      "from": 67,
+      "to": 73,
+      "summary": "One-to-many and many-to-many (with pivot data) in Laravel and Vue forms — plus vuedraggable and activity log."
     },
     {
       "number": 10,
-      "title": "Cache, scheduler, exports and UI extras",
-      "from": 80,
-      "to": 89,
-      "summary": "Caching, scheduled commands, Excel and PDF, charts, translations and Pulse."
+      "title": "Queues, mail, notifications and real-time",
+      "from": 74,
+      "to": 82,
+      "summary": "Background jobs, emails, notifications and live updates with Reverb + Echo."
     },
     {
       "number": 11,
+      "title": "Cache, scheduler, exports and UI extras",
+      "from": 83,
+      "to": 91,
+      "summary": "Caching (and clearing it), rate limits, scheduled commands, Excel and PDF, charts, translations and Pulse."
+    },
+    {
+      "number": 12,
       "title": "Testing and code quality",
-      "from": 90,
+      "from": 92,
       "to": 100,
-      "summary": "PHPUnit/Pest, Larastan, Vitest + Vue Test Utils, Playwright and CI."
+      "summary": "PHPUnit/Pest, Larastan, Vitest + Vue Test Utils, Playwright and GitHub Actions CI."
     }
   ],
   "levels": [
@@ -280,7 +287,7 @@
           "file": "resources/js/components/demo/DealCard.vue",
           "note": "… and the events it may send.",
           "find": "defineEmits",
-          "show": 1
+          "show": 3
         }
       ],
       "challenge": "Add a \"Cancel\" button in DealCard that emits \"cancel\" and removes the booking in the parent."
@@ -885,8 +892,8 @@
         {
           "file": "resources/js/stores/counter.js",
           "note": "A store has a name and its state.",
-          "find": "defineStore",
-          "show": 5
+          "find": "defineStore('counter', () =>",
+          "show": 4
         },
         {
           "file": "resources/js/components/demo/CounterButtons.vue",
@@ -914,14 +921,14 @@
         {
           "file": "resources/js/stores/counter.js",
           "note": "Getters are like computed().",
-          "find": "getters:",
-          "show": 4
+          "find": "// getters",
+          "show": 3
         },
         {
           "file": "resources/js/stores/counter.js",
           "note": "Actions change the state.",
-          "find": "actions:",
-          "show": 10
+          "find": "// actions",
+          "show": 9
         },
         {
           "file": "resources/js/levels/Level29.vue",
@@ -943,7 +950,8 @@
         {
           "file": "resources/js/stores/deals.js",
           "note": "Skip the request when already loaded.",
-          "find": "async fetch"
+          "find": "async function fetch(",
+          "show": 2
         },
         {
           "file": "resources/js/stores/deals.js",
@@ -954,7 +962,7 @@
         {
           "file": "resources/js/stores/lab.js",
           "note": "The lab's own progress uses the same idea.",
-          "find": "async load()",
+          "find": "async function load()",
           "show": 4
         }
       ],
@@ -1026,6 +1034,462 @@
     {
       "number": 33,
       "module": 5,
+      "built": true,
+      "title": "Dark mode with @custom-variant and a Light / Dark / System switch",
+      "goal": "Switch the whole app between light, dark and your system setting — and remember the choice.",
+      "flow": "ThemeToggle → useTheme().setTheme() → localStorage + class \"dark\" on <html> → every dark: class applies",
+      "files": [
+        {
+          "file": "resources/css/app.css",
+          "note": "Make dark: follow a class on <html> instead of only the system setting.",
+          "find": "@custom-variant dark",
+          "show": 1
+        },
+        {
+          "file": "resources/views/app.blade.php",
+          "note": "Set the class BEFORE Vue loads, so there is no white flash.",
+          "find": "const choice = localStorage.getItem('lab-theme')",
+          "show": 3
+        },
+        {
+          "file": "resources/js/composables/useTheme.js",
+          "note": "Shared theme state + the system setting from VueUse.",
+          "find": "const theme = ref(",
+          "show": 2
+        },
+        {
+          "file": "resources/js/composables/useTheme.js",
+          "note": "Add/remove the class and save the choice.",
+          "find": "document.documentElement.classList.toggle('dark', dark);",
+          "show": 2
+        },
+        {
+          "file": "resources/js/levels/Level33.vue",
+          "note": "Explicit dark: variants (way A).",
+          "find": "dark:bg-slate-900",
+          "show": 1
+        },
+        {
+          "file": "resources/css/app.css",
+          "note": "Semantic tokens get dark colours in ONE place (way B).",
+          "find": ".dark {",
+          "show": 3
+        }
+      ],
+      "challenge": "Add a fourth choice \"sepia\" that adds class=\"sepia\" and give .sepia its own --color-canvas and --color-surface."
+    },
+    {
+      "number": 34,
+      "module": 5,
+      "built": true,
+      "title": "Design tokens with @theme",
+      "goal": "Name your colours, radius and shadows once in @theme and get utilities for them.",
+      "flow": "@theme { --color-brand-500 } → Tailwind generates bg-brand-500, text-brand-500, ring-brand-500 …",
+      "files": [
+        {
+          "file": "resources/css/app.css",
+          "note": "@theme: every variable here becomes utilities.",
+          "find": "@theme {",
+          "show": 1
+        },
+        {
+          "file": "resources/css/app.css",
+          "note": "The brand scale points at emerald — change it once to re-colour the app.",
+          "find": "--color-brand-500: var(--color-emerald-500);",
+          "show": 1
+        },
+        {
+          "file": "resources/css/app.css",
+          "note": "Semantic colours: what a colour is FOR, not what it looks like.",
+          "find": "--color-surface: var(--color-white);",
+          "show": 1
+        },
+        {
+          "file": "resources/css/app.css",
+          "note": "Radius and shadow tokens.",
+          "find": "--radius-card: 1rem;",
+          "show": 2
+        },
+        {
+          "file": "resources/js/levels/Level34.vue",
+          "note": "Write class names out in full so Tailwind finds them.",
+          "find": "const brand = [",
+          "show": 3
+        }
+      ],
+      "challenge": "Change --color-brand-* to the violet scale and watch every button, badge and ring follow."
+    },
+    {
+      "number": 35,
+      "module": 5,
+      "built": true,
+      "title": "Your own utilities with @utility",
+      "goal": "Create your own utilities with @utility — including one that takes a number.",
+      "flow": "@utility glass { … } → class=\"glass\" (also hover:glass, md:glass) · @utility tap-* → tap-44",
+      "files": [
+        {
+          "file": "resources/css/app.css",
+          "note": "A simple utility: frosted glass.",
+          "find": "@utility glass {",
+          "show": 4
+        },
+        {
+          "file": "resources/css/app.css",
+          "note": "Gradient text.",
+          "find": "@utility text-gradient {",
+          "show": 5
+        },
+        {
+          "file": "resources/css/app.css",
+          "note": "A functional utility: --value(integer) reads the number from the class name.",
+          "find": "@utility tap-* {",
+          "show": 4
+        },
+        {
+          "file": "resources/js/levels/Level35.vue",
+          "note": "Using them like any built-in class.",
+          "find": "class=\"glass relative",
+          "show": 1
+        }
+      ],
+      "challenge": "Add @utility text-balance-safe that sets text-wrap: balance, and use it on the home page title."
+    },
+    {
+      "number": 36,
+      "module": 5,
+      "built": true,
+      "title": "Reuse: @layer components classes vs Vue components",
+      "goal": "Stop repeating long class lists: CSS component classes vs Vue components.",
+      "flow": "app.css @layer components .btn → class=\"btn btn-primary\" · BaseButton.vue → <BaseButton variant=\"primary\">",
+      "files": [
+        {
+          "file": "resources/css/app.css",
+          "note": "Lower priority than utilities, so you can still override.",
+          "find": "@layer components {",
+          "show": 1
+        },
+        {
+          "file": "resources/css/app.css",
+          "note": "Component classes with @apply (they work in Blade too).",
+          "find": ".btn {",
+          "show": 6
+        },
+        {
+          "file": "resources/js/components/base/BaseButton.vue",
+          "note": "One component renders a RouterLink, <a> or <button>.",
+          "find": "const tag = computed(",
+          "show": 1
+        },
+        {
+          "file": "resources/js/components/base/BaseButton.vue",
+          "note": "The Vue component reuses the same CSS classes.",
+          "find": "const classes = computed(",
+          "show": 1
+        },
+        {
+          "file": "resources/js/levels/Level36.vue",
+          "note": "Utilities still win: rounded-full beats the .btn radius.",
+          "find": "btn btn-primary rounded-full",
+          "show": 1
+        }
+      ],
+      "challenge": "Add a \"success\" variant: .btn-success in app.css and allow it in BaseButton's validator."
+    },
+    {
+      "number": 37,
+      "module": 5,
+      "built": true,
+      "title": "Responsive breakpoints and container queries",
+      "goal": "Mobile-first breakpoints for the screen, container queries for a box.",
+      "flow": "no prefix = phone → sm: md: lg: = bigger screens · @container parent → @md: = parent at least 28rem",
+      "files": [
+        {
+          "file": "resources/js/levels/Level37.vue",
+          "note": "Screen breakpoints: 1 → 2 → 4 columns.",
+          "find": "grid-cols-1 gap-2",
+          "show": 1
+        },
+        {
+          "file": "resources/js/levels/Level37.vue",
+          "note": "Mark the parent as a container.",
+          "find": "class=\"@container",
+          "show": 1
+        },
+        {
+          "file": "resources/js/levels/Level37.vue",
+          "note": "React to the CONTAINER width, not the screen.",
+          "find": "@md:flex-row",
+          "show": 1
+        }
+      ],
+      "challenge": "Use @lg: to show a \"Book now\" button only when the container is at least 32rem wide."
+    },
+    {
+      "number": 38,
+      "module": 5,
+      "built": true,
+      "title": "State variants: hover, focus, group, peer, aria and data-*",
+      "goal": "Style elements by state: hover/focus, parent (group), sibling (peer), aria-*, data-* and has-*.",
+      "flow": "variant:class → applied only when that state is true · stack them: dark:hover:…",
+      "files": [
+        {
+          "file": "resources/js/levels/Level38.vue",
+          "note": "hover, keyboard focus and press on one button.",
+          "find": "hover:bg-brand-50",
+          "show": 1
+        },
+        {
+          "file": "resources/js/levels/Level38.vue",
+          "note": "group on the parent, group-hover on the child.",
+          "find": "group-hover:translate-x-1",
+          "show": 1
+        },
+        {
+          "file": "resources/js/levels/Level38.vue",
+          "note": "peer on the input, peer-user-invalid on the message.",
+          "find": "peer-user-invalid:block",
+          "show": 1
+        },
+        {
+          "file": "resources/js/levels/Level38.vue",
+          "note": "aria-pressed: reads the attribute Vue sets.",
+          "find": "aria-pressed:bg-red-50",
+          "show": 1
+        },
+        {
+          "file": "resources/js/levels/Level38.vue",
+          "note": "has-checked: the parent reacts to what it contains.",
+          "find": "has-checked:bg-brand-50",
+          "show": 1
+        }
+      ],
+      "challenge": "Add a disabled button and style it with disabled:opacity-50 disabled:cursor-not-allowed."
+    },
+    {
+      "number": 39,
+      "module": 5,
+      "built": true,
+      "title": "Transitions and animations",
+      "goal": "Smooth changes with transition, <Transition>, keyframe animations and a modal.",
+      "flow": "hover → transition-all duration-300 · v-if + <Transition> → enter/leave classes · @theme --animate-* → animate-*",
+      "files": [
+        {
+          "file": "resources/js/levels/Level39.vue",
+          "note": "Tailwind classes for Vue's enter/leave steps.",
+          "find": "enter-active-class=",
+          "show": 4
+        },
+        {
+          "file": "resources/css/app.css",
+          "note": "Our own animations as tokens.",
+          "find": "--animate-pop:",
+          "show": 2
+        },
+        {
+          "file": "resources/js/components/base/BaseModal.vue",
+          "note": "Teleport the modal to <body>.",
+          "find": "<Teleport to=\"body\">",
+          "show": 1
+        },
+        {
+          "file": "resources/js/components/base/BaseModal.vue",
+          "note": "Close it with Esc (VueUse).",
+          "find": "onKeyStroke('Escape'",
+          "show": 1
+        },
+        {
+          "file": "resources/js/levels/Level39.vue",
+          "note": "motion-reduce: respects the \"reduce motion\" setting.",
+          "find": "motion-reduce:animate-none",
+          "show": 1
+        }
+      ],
+      "challenge": "Make the alerts in level 36 fade in with a <Transition appear>."
+    },
+    {
+      "number": 40,
+      "module": 5,
+      "built": true,
+      "title": "Arbitrary values and when to use them",
+      "goal": "Use any value with [brackets] — and know when to make a token instead.",
+      "flow": "w-[137px] · bg-[#1877f2] · grid-cols-[auto_1fr_auto] · [text-shadow:…] (spaces → _)",
+      "files": [
+        {
+          "file": "resources/js/levels/Level40.vue",
+          "note": "An exact colour.",
+          "find": "bg-[#1877f2]",
+          "show": 1
+        },
+        {
+          "file": "resources/js/levels/Level40.vue",
+          "note": "A custom grid template.",
+          "find": "grid-cols-[auto_1fr_auto]",
+          "show": 1
+        },
+        {
+          "file": "resources/js/levels/Level40.vue",
+          "note": "A CSS function as a value.",
+          "find": "text-[clamp(",
+          "show": 1
+        },
+        {
+          "file": "resources/js/levels/Level40.vue",
+          "note": "Any CSS property in brackets.",
+          "find": "[text-shadow:",
+          "show": 1
+        }
+      ],
+      "challenge": "Used bg-[#1877f2] three times? Move it to @theme as --color-facebook and use bg-facebook."
+    },
+    {
+      "number": 41,
+      "module": 5,
+      "built": true,
+      "title": "Extract or keep the utilities? A checklist",
+      "goal": "Decide when to keep utilities and when to extract — and avoid dynamic class names.",
+      "flow": "used once → keep · repeats → Vue component / @layer components / @utility / @theme token",
+      "files": [
+        {
+          "file": "resources/js/levels/Level41.vue",
+          "note": "The checklist as data.",
+          "find": "const rules = [",
+          "show": 1
+        },
+        {
+          "file": "resources/js/levels/Level41.vue",
+          "note": "Map to FULL class names; never build them with ${}.",
+          "find": "const toneClasses = {",
+          "show": 4
+        },
+        {
+          "file": "resources/js/components/base/BaseButton.vue",
+          "note": "Why btn-${variant} is still safe.",
+          "find": "is safe here",
+          "show": 1
+        }
+      ],
+      "challenge": "Find one repeated class list in levels 11–21 and decide (with the checklist) whether to extract it."
+    },
+    {
+      "number": 42,
+      "module": 5,
+      "built": true,
+      "title": "Vue 3.5: defineModel() and useId() for form components",
+      "goal": "Build your own v-model inputs with defineModel() and accessible labels with useId().",
+      "flow": "parent ref → v-model → defineModel() ref in the child → you type → parent ref updates",
+      "files": [
+        {
+          "file": "resources/js/components/base/BaseInput.vue",
+          "note": "defineModel(): v-model in one line.",
+          "find": "const model = defineModel();",
+          "show": 1
+        },
+        {
+          "file": "resources/js/components/base/BaseInput.vue",
+          "note": "useId(): a unique id for label + input.",
+          "find": "const id = useId();",
+          "show": 1
+        },
+        {
+          "file": "resources/js/components/base/BaseInput.vue",
+          "note": "Send class/data-* to the <input>, not the wrapper.",
+          "find": "defineOptions({ inheritAttrs: false });",
+          "show": 1
+        },
+        {
+          "file": "resources/js/components/demo/QtyStepper.vue",
+          "note": "A number v-model with min/max.",
+          "find": "const qty = defineModel(",
+          "show": 1
+        },
+        {
+          "file": "resources/js/levels/Level42.vue",
+          "note": "Using them.",
+          "find": "<QtyStepper v-model=\"travellers\"",
+          "show": 1
+        }
+      ],
+      "challenge": "Add v-model:currency to QtyStepper with a second defineModel('currency')."
+    },
+    {
+      "number": 43,
+      "module": 5,
+      "built": true,
+      "title": "Vue 3.5: useTemplateRef() and reactive props destructure",
+      "goal": "Touch the DOM with useTemplateRef() and read props by destructuring them (Vue 3.5).",
+      "flow": "useTemplateRef('search') → <input ref=\"search\"> → onMounted → search.value.focus()",
+      "files": [
+        {
+          "file": "resources/js/levels/Level43.vue",
+          "note": "Find the element by its ref name.",
+          "find": "const search = useTemplateRef('search');",
+          "show": 1
+        },
+        {
+          "file": "resources/js/levels/Level43.vue",
+          "note": "The element exists from onMounted.",
+          "find": "onMounted(() => search.value?.focus(",
+          "show": 1
+        },
+        {
+          "file": "resources/js/components/demo/PriceTag.vue",
+          "note": "Destructured props stay reactive; defaults with =.",
+          "find": "const { price, currency",
+          "show": 4
+        },
+        {
+          "file": "resources/js/components/demo/PriceTag.vue",
+          "note": "Watch a destructured prop with a getter.",
+          "find": "watch(() => price",
+          "show": 1
+        }
+      ],
+      "challenge": "Add a \"Clear\" button that empties the search input and focuses it again."
+    },
+    {
+      "number": 44,
+      "module": 5,
+      "built": true,
+      "title": "Old vs new Vue: Options API, Vuex and Vue 2 side by side",
+      "goal": "Read old Vue 2 / Options API code (like Nuxt 2) and know the modern Vue 3.5 version of it.",
+      "flow": "Options API: beforeCreate → data → created → mounted (this) · <script setup>: runs once top to bottom → onMounted",
+      "files": [
+        {
+          "file": "resources/js/components/demo/old/OldDealCounter.vue",
+          "note": "Old: sections + this.",
+          "find": "data() {",
+          "show": 3
+        },
+        {
+          "file": "resources/js/components/demo/NewDealCounter.vue",
+          "note": "New: plain variables and functions.",
+          "find": "const count = ref(start);",
+          "show": 3
+        },
+        {
+          "file": "resources/js/content/oldVsNew.js",
+          "note": "All 8 old → new pairs shown in the tabs.",
+          "find": "export const topics = [",
+          "show": 1
+        },
+        {
+          "file": "resources/js/content/oldVsNew.js",
+          "note": "The lifecycle diagrams.",
+          "find": "export const lifecycle = {",
+          "show": 1
+        },
+        {
+          "file": "docs/VUE-OLD-VS-NEW.md",
+          "note": "The full notes, incl. Vue 2 → Vue 3 for Nuxt 2 projects.",
+          "find": "## 9. Vue 2 / Nuxt 2 → Vue 3",
+          "show": 1
+        }
+      ],
+      "challenge": "Rewrite one Options API component from travel-web as <script setup> using this page as a guide."
+    },
+    {
+      "number": 45,
+      "module": 6,
       "title": "Install Sanctum for an SPA",
       "built": false,
       "package": {
@@ -1033,56 +1497,44 @@
       }
     },
     {
-      "number": 34,
-      "module": 5,
+      "number": 46,
+      "module": 6,
       "title": "Register form",
       "built": false
     },
     {
-      "number": 35,
-      "module": 5,
-      "title": "Login with Sanctum cookies",
+      "number": 47,
+      "module": 6,
+      "title": "Login and logout with Sanctum cookies",
       "built": false
     },
     {
-      "number": 36,
-      "module": 5,
-      "title": "Logout",
-      "built": false
-    },
-    {
-      "number": 37,
-      "module": 5,
+      "number": 48,
+      "module": 6,
       "title": "Who am I? GET /api/user",
       "built": false
     },
     {
-      "number": 38,
-      "module": 5,
-      "title": "Protect API routes with auth:sanctum",
+      "number": 49,
+      "module": 6,
+      "title": "Protect API routes (auth:sanctum) and pages (router guard)",
       "built": false
     },
     {
-      "number": 39,
-      "module": 5,
-      "title": "Router guard for logged-in pages",
-      "built": false
-    },
-    {
-      "number": 40,
-      "module": 5,
+      "number": 50,
+      "module": 6,
       "title": "Auth store in Pinia",
       "built": false
     },
     {
-      "number": 41,
-      "module": 5,
+      "number": 51,
+      "module": 6,
       "title": "Policies: who may edit a deal",
       "built": false
     },
     {
-      "number": 42,
-      "module": 5,
+      "number": 52,
+      "module": 6,
       "title": "Package: spatie/laravel-permission — roles and permissions",
       "built": false,
       "package": {
@@ -1090,20 +1542,20 @@
       }
     },
     {
-      "number": 43,
-      "module": 5,
+      "number": 53,
+      "module": 6,
       "title": "Show or hide buttons by permission",
       "built": false
     },
     {
-      "number": 44,
-      "module": 5,
+      "number": 54,
+      "module": 6,
       "title": "Handle 401 and 403 everywhere (axios interceptor)",
       "built": false
     },
     {
-      "number": 45,
-      "module": 5,
+      "number": 55,
+      "module": 6,
       "title": "Package: Laravel Socialite — \"Login with Google/GitHub\"",
       "built": false,
       "package": {
@@ -1111,44 +1563,32 @@
       }
     },
     {
-      "number": 46,
-      "module": 6,
-      "title": "Laravel pagination to Vue",
+      "number": 56,
+      "module": 7,
+      "title": "Laravel pagination: page buttons and \"load more\"",
       "built": false
     },
     {
-      "number": 47,
-      "module": 6,
-      "title": "Page buttons and \"load more\"",
-      "built": false
-    },
-    {
-      "number": 48,
-      "module": 6,
+      "number": 57,
+      "module": 7,
       "title": "Search with a debounce",
       "built": false
     },
     {
-      "number": 49,
-      "module": 6,
-      "title": "Filters (active, price range)",
+      "number": 58,
+      "module": 7,
+      "title": "Filters and sorting (active, price range, column)",
       "built": false
     },
     {
-      "number": 50,
-      "module": 6,
-      "title": "Sorting by column",
-      "built": false
-    },
-    {
-      "number": 51,
-      "module": 6,
+      "number": 59,
+      "module": 7,
       "title": "Keep list state in the URL",
       "built": false
     },
     {
-      "number": 52,
-      "module": 6,
+      "number": 60,
+      "module": 7,
       "title": "Package: spatie/laravel-query-builder — filters and sorts from the URL",
       "built": false,
       "package": {
@@ -1156,8 +1596,8 @@
       }
     },
     {
-      "number": 53,
-      "module": 6,
+      "number": 61,
+      "module": 7,
       "title": "Package: Laravel Scout (database driver) — full-text search",
       "built": false,
       "package": {
@@ -1165,32 +1605,26 @@
       }
     },
     {
-      "number": 54,
-      "module": 7,
-      "title": "Upload a file with FormData",
+      "number": 62,
+      "module": 8,
+      "title": "Upload a file with FormData and a progress bar",
       "built": false
     },
     {
-      "number": 55,
-      "module": 7,
-      "title": "Upload progress bar",
-      "built": false
-    },
-    {
-      "number": 56,
-      "module": 7,
+      "number": 63,
+      "module": 8,
       "title": "Image preview before upload",
       "built": false
     },
     {
-      "number": 57,
-      "module": 7,
+      "number": 64,
+      "module": 8,
       "title": "Validate type and size (both sides)",
       "built": false
     },
     {
-      "number": 58,
-      "module": 7,
+      "number": 65,
+      "module": 8,
       "title": "Package: Intervention Image — resize and thumbnails",
       "built": false,
       "package": {
@@ -1198,8 +1632,8 @@
       }
     },
     {
-      "number": 59,
-      "module": 7,
+      "number": 66,
+      "module": 8,
       "title": "Package: spatie/laravel-medialibrary — files attached to models",
       "built": false,
       "package": {
@@ -1207,44 +1641,38 @@
       }
     },
     {
-      "number": 60,
-      "module": 8,
+      "number": 67,
+      "module": 9,
       "title": "One-to-many: airline has many deals",
       "built": false
     },
     {
-      "number": 61,
-      "module": 8,
+      "number": 68,
+      "module": 9,
       "title": "Eager loading with ->with() (check with Flow Tracer)",
       "built": false
     },
     {
-      "number": 62,
-      "module": 8,
+      "number": 69,
+      "module": 9,
       "title": "Select a parent in a form",
       "built": false
     },
     {
-      "number": 63,
-      "module": 8,
-      "title": "Many-to-many: deals and tags",
+      "number": 70,
+      "module": 9,
+      "title": "Many-to-many with pivot data: deals and tags",
       "built": false
     },
     {
-      "number": 64,
-      "module": 8,
-      "title": "Pivot data",
-      "built": false
-    },
-    {
-      "number": 65,
-      "module": 8,
+      "number": 71,
+      "module": 9,
       "title": "Counts with withCount",
       "built": false
     },
     {
-      "number": 66,
-      "module": 8,
+      "number": 72,
+      "module": 9,
       "title": "Package: vuedraggable — drag to reorder, save the order",
       "built": false,
       "package": {
@@ -1252,8 +1680,8 @@
       }
     },
     {
-      "number": 67,
-      "module": 8,
+      "number": 73,
+      "module": 9,
       "title": "Package: spatie/laravel-activitylog — who changed what",
       "built": false,
       "package": {
@@ -1261,56 +1689,44 @@
       }
     },
     {
-      "number": 68,
-      "module": 9,
-      "title": "Your first queued job",
-      "built": false
-    },
-    {
-      "number": 69,
-      "module": 9,
-      "title": "Run the queue worker (database driver)",
-      "built": false
-    },
-    {
-      "number": 70,
-      "module": 9,
-      "title": "Job status in Vue",
-      "built": false
-    },
-    {
-      "number": 71,
-      "module": 9,
-      "title": "Send a mail (Mailable)",
-      "built": false
-    },
-    {
-      "number": 72,
-      "module": 9,
-      "title": "Queue the mail",
-      "built": false
-    },
-    {
-      "number": 73,
-      "module": 9,
-      "title": "Database notifications",
-      "built": false
-    },
-    {
       "number": 74,
-      "module": 9,
-      "title": "Notification bell in Vue",
+      "module": 10,
+      "title": "Your first queued job and the queue worker (database driver)",
       "built": false
     },
     {
       "number": 75,
-      "module": 9,
-      "title": "Events and listeners",
+      "module": 10,
+      "title": "Job status in Vue",
       "built": false
     },
     {
       "number": 76,
-      "module": 9,
+      "module": 10,
+      "title": "Send a mail (Mailable) and queue it",
+      "built": false
+    },
+    {
+      "number": 77,
+      "module": 10,
+      "title": "Database notifications",
+      "built": false
+    },
+    {
+      "number": 78,
+      "module": 10,
+      "title": "Notification bell in Vue",
+      "built": false
+    },
+    {
+      "number": 79,
+      "module": 10,
+      "title": "Events and listeners",
+      "built": false
+    },
+    {
+      "number": 80,
+      "module": 10,
       "title": "Package: Laravel Reverb — your own WebSocket server",
       "built": false,
       "package": {
@@ -1318,8 +1734,8 @@
       }
     },
     {
-      "number": 77,
-      "module": 9,
+      "number": 81,
+      "module": 10,
       "title": "Package: Laravel Echo in Vue — live updates",
       "built": false,
       "package": {
@@ -1327,38 +1743,32 @@
       }
     },
     {
-      "number": 78,
-      "module": 9,
-      "title": "Private channels with auth",
-      "built": false
-    },
-    {
-      "number": 79,
-      "module": 9,
-      "title": "Presence channels: who is online",
-      "built": false
-    },
-    {
-      "number": 80,
-      "module": 10,
-      "title": "Cache a slow query",
-      "built": false
-    },
-    {
-      "number": 81,
-      "module": 10,
-      "title": "Rate limiting an API",
-      "built": false
-    },
-    {
       "number": 82,
       "module": 10,
-      "title": "Artisan command + scheduler",
+      "title": "Private and presence channels: auth and who is online",
       "built": false
     },
     {
       "number": 83,
-      "module": 10,
+      "module": 11,
+      "title": "Cache a slow query and clear it when data changes",
+      "built": false
+    },
+    {
+      "number": 84,
+      "module": 11,
+      "title": "Rate limiting an API",
+      "built": false
+    },
+    {
+      "number": 85,
+      "module": 11,
+      "title": "Artisan command + scheduler",
+      "built": false
+    },
+    {
+      "number": 86,
+      "module": 11,
       "title": "Package: Laravel Excel — export deals to Excel/CSV",
       "built": false,
       "package": {
@@ -1366,8 +1776,8 @@
       }
     },
     {
-      "number": 84,
-      "module": 10,
+      "number": 87,
+      "module": 11,
       "title": "Import from Excel/CSV with validation",
       "built": false,
       "package": {
@@ -1375,8 +1785,8 @@
       }
     },
     {
-      "number": 85,
-      "module": 10,
+      "number": 88,
+      "module": 11,
       "title": "Package: laravel-dompdf — download a PDF",
       "built": false,
       "package": {
@@ -1384,8 +1794,8 @@
       }
     },
     {
-      "number": 86,
-      "module": 10,
+      "number": 89,
+      "module": 11,
       "title": "Package: vue-chartjs — a dashboard chart",
       "built": false,
       "package": {
@@ -1393,8 +1803,8 @@
       }
     },
     {
-      "number": 87,
-      "module": 10,
+      "number": 90,
+      "module": 11,
       "title": "Package: vue-i18n — English / বাংলা",
       "built": false,
       "package": {
@@ -1402,8 +1812,8 @@
       }
     },
     {
-      "number": 88,
-      "module": 10,
+      "number": 91,
+      "module": 11,
       "title": "Package: Laravel Pulse — app health dashboard (needs MySQL/PostgreSQL)",
       "built": false,
       "package": {
@@ -1411,32 +1821,26 @@
       }
     },
     {
-      "number": 89,
-      "module": 10,
-      "title": "Clear cache when data changes",
-      "built": false
-    },
-    {
-      "number": 90,
-      "module": 11,
+      "number": 92,
+      "module": 12,
       "title": "Your first PHPUnit feature test",
       "built": false
     },
     {
-      "number": 91,
-      "module": 11,
+      "number": 93,
+      "module": 12,
       "title": "Test validation (422) and policies",
       "built": false
     },
     {
-      "number": 92,
-      "module": 11,
+      "number": 94,
+      "module": 12,
       "title": "Fake mail, queues and notifications",
       "built": false
     },
     {
-      "number": 93,
-      "module": 11,
+      "number": 95,
+      "module": 12,
       "title": "Package: Pest — nicer PHP tests",
       "built": false,
       "package": {
@@ -1444,8 +1848,8 @@
       }
     },
     {
-      "number": 94,
-      "module": 11,
+      "number": 96,
+      "module": 12,
       "title": "Package: Larastan — find bugs without running code",
       "built": false,
       "package": {
@@ -1453,44 +1857,32 @@
       }
     },
     {
-      "number": 95,
-      "module": 11,
-      "title": "Package: Vitest + Vue Test Utils — set up",
+      "number": 97,
+      "module": 12,
+      "title": "Package: Vitest + Vue Test Utils — test a Vue component",
       "built": false,
       "package": {
         "name": "vitest + @vue/test-utils"
       }
     },
     {
-      "number": 96,
-      "module": 11,
-      "title": "Test a Vue component",
-      "built": false
-    },
-    {
-      "number": 97,
-      "module": 11,
+      "number": 98,
+      "module": 12,
       "title": "Test a Pinia store and mock axios",
       "built": false
     },
     {
-      "number": 98,
-      "module": 11,
-      "title": "Package: Playwright — test a full flow in a real browser",
+      "number": 99,
+      "module": 12,
+      "title": "Package: Playwright — full flows in a real browser, run on GitHub Actions",
       "built": false,
       "package": {
         "name": "@playwright/test"
       }
     },
     {
-      "number": 99,
-      "module": 11,
-      "title": "Run all tests on GitHub Actions",
-      "built": false
-    },
-    {
       "number": 100,
-      "module": 11,
+      "module": 12,
       "title": "Final project: build a feature end to end",
       "built": false
     }

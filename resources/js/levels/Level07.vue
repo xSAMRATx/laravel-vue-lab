@@ -20,10 +20,10 @@ watch(search, (newValue, oldValue) => {
 </script>
 
 <template>
-    <input v-model="search" data-test="search" placeholder="Type a city slowly…" class="w-full rounded border px-2 py-1" />
+    <input v-model="search" data-test="search" placeholder="Type a city slowly…" class="input w-full" />
 
-    <ul class="mt-3 space-y-1 text-sm text-slate-600" data-test="log">
+    <ul class="mt-3 space-y-1 text-sm text-muted" data-test="log">
         <li v-for="(line, i) in log" :key="log.length - i">{{ line }}</li>
     </ul>
-    <p v-if="log.length === 0" class="mt-3 text-sm text-slate-400">Nothing yet — stop typing for half a second.</p>
+    <p v-if="log.length === 0" class="mt-3 text-sm text-faint">Nothing yet — stop typing for half a second.</p>
 </template>

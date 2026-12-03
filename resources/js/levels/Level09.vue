@@ -25,17 +25,17 @@ const { copy, copied, isSupported } = useClipboard();
 <template>
     <div class="space-y-4">
         <label class="block text-sm">useLocalStorage — type, then press F5
-            <input v-model="note" data-test="vueuse-note" class="mt-1 block w-full rounded border px-2 py-1" />
+            <input v-model="note" data-test="vueuse-note" class="input mt-1 block w-full" />
         </label>
 
         <p class="text-sm">useMouse: x = <span class="font-mono">{{ x }}</span>, y = <span class="font-mono">{{ y }}</span></p>
 
         <label class="block text-sm">refDebounced — shown 0.5 s after you stop typing
-            <input v-model="search" data-test="vueuse-search" class="mt-1 block w-full rounded border px-2 py-1" />
-            <span class="text-slate-500">Debounced value: <strong data-test="vueuse-debounced">{{ slowSearch }}</strong></span>
+            <input v-model="search" data-test="vueuse-search" class="input mt-1 block w-full" />
+            <span class="text-muted">Debounced value: <strong data-test="vueuse-debounced">{{ slowSearch }}</strong></span>
         </label>
 
-        <button v-if="isSupported" type="button" class="rounded bg-slate-200 px-3 py-1 text-sm" @click="copy(note)">
+        <button v-if="isSupported" type="button" class="btn btn-secondary" @click="copy(note)">
             {{ copied ? 'Copied!' : 'Copy the note (useClipboard)' }}
         </button>
     </div>

@@ -34,19 +34,19 @@ async function update() {
 </script>
 
 <template>
-    <ul class="divide-y">
+    <ul class="divide-y divide-line">
         <li v-for="deal in deals" :key="deal.id" class="py-2">
             <form v-if="editingId === deal.id" class="flex flex-wrap items-center gap-2" data-test="edit-form" @submit.prevent="update">
-                <input v-model="form.title" class="rounded border px-2 py-1" />
-                <input v-model.number="form.price" type="number" class="w-28 rounded border px-2 py-1" />
+                <input v-model="form.title" class="input" />
+                <input v-model.number="form.price" type="number" class="input w-28" />
                 <label class="flex items-center gap-1 text-sm"><input v-model="form.active" type="checkbox" /> active</label>
-                <button class="rounded bg-emerald-600 px-3 py-1 text-sm text-white">Save</button>
-                <button type="button" class="text-sm text-slate-500" @click="editingId = null">Cancel</button>
-                <span v-if="errors.title" class="w-full text-sm text-red-600">{{ errors.title[0] }}</span>
+                <button class="btn btn-primary">Save</button>
+                <button type="button" class="text-sm text-muted" @click="editingId = null">Cancel</button>
+                <span v-if="errors.title" class="w-full text-sm text-danger">{{ errors.title[0] }}</span>
             </form>
             <div v-else class="flex items-center justify-between gap-2">
-                <span :class="deal.active ? '' : 'text-slate-400 line-through'">{{ deal.title }} · {{ deal.price_label }}</span>
-                <button type="button" class="text-sm text-emerald-700 hover:underline" @click="edit(deal)">Edit</button>
+                <span :class="deal.active ? '' : 'text-faint line-through'">{{ deal.title }} · {{ deal.price_label }}</span>
+                <button type="button" class="text-sm text-accent hover:underline" @click="edit(deal)">Edit</button>
             </div>
         </li>
     </ul>
