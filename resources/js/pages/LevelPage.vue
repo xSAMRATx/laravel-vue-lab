@@ -91,6 +91,9 @@ async function toggleDone() {
         <BaseCard title="How this works">
             <p v-if="level.flow" class="mb-5 rounded-xl bg-subtle p-3 font-mono text-xs leading-relaxed break-words text-ink">{{ level.flow }}</p>
             <HowItWorks :files="level.files" />
+            <p class="mt-5 text-xs text-muted" data-test="vscode-hint">
+                Click a file name to open that line in VS Code. (Ctrl+click is only for the VS Code terminal. Firefox may ask "Open Visual Studio Code?" the first time.)
+            </p>
         </BaseCard>
 
         <!-- <details> opens and closes without any JavaScript; open: styles it when open -->

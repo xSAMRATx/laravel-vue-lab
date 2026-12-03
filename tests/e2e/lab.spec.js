@@ -12,7 +12,8 @@ test('levels page shows all 12 modules and the progress text', async ({ page }) 
     await expect(page.getByTestId('progress-text')).toHaveText('0 of 100 levels done');
     await expect(page.locator('[data-test^="module-"]')).toHaveCount(12);
     await expect(page.getByRole('link', { name: '1 Your first component' })).toBeVisible();
-    await expect(page.getByText('Install Sanctum for an SPA · soon')).toBeVisible();
+    await expect(page.getByRole('link', { name: '45 Install Sanctum for an SPA' })).toBeVisible();
+    await expect(page.getByText('Laravel pagination: page buttons and "load more" · soon')).toBeVisible();
 });
 
 test('mark done updates the progress and survives a reload', async ({ page }) => {
@@ -92,4 +93,22 @@ test('module 4: shared store and a cart that survives reload', async ({ page }) 
     await expect(page.getByTestId('cart-count')).toHaveText('2');
     await page.reload();
     await expect(page.getByTestId('cart-count')).toHaveText('2');
+});
+
+test('Ctrl+click on a VS Code link shows the "plain click" tip once', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'phones have no Ctrl key');
+    await page.goto('/levels/2');
+    const link = page.getByTestId('editor-link').first();
+    await expect(link).toHaveAttribute('href', /^vscode:\/\/file\//);
+    await expect(link).toHaveAttribute('title', 'Click to open in VS Code');
+
+    await link.click({ modifiers: ['ControlOrMeta'] });
+    await expect(page.getByTestId('toast')).toHaveText(/Tip: a plain click opens VS Code/);
+    expect(page.context().pages()).toHaveLength(1); // no background tab was opened
+
+    // Once per session: a second Ctrl+click opens the link but shows no new tip
+    await page.getByTestId('toast').getByRole('button', { name: 'Close' }).click();
+    await link.click({ modifiers: ['ControlOrMeta'] });
+    await page.waitForTimeout(500);
+    await expect(page.getByTestId('toast')).toHaveCount(0);
 });

@@ -9,6 +9,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Deal extends Model
 {
@@ -28,5 +29,11 @@ class Deal extends Model
             'price' => 'integer',
             'active' => 'boolean',
         ];
+    }
+
+    // The owner (level 51). null for the old sample "lab deals".
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
     }
 }

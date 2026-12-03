@@ -21,6 +21,7 @@ class DealResource extends JsonResource
             'price' => $this->price,
             'price_label' => 'BDT '.number_format($this->price),    // ready to show: "BDT 32,000"
             'active' => $this->active,
+            'user_id' => $this->user_id, // owner (level 51), null = sample "lab deal"
             'created_at' => $this->created_at?->toIso8601String(),
         ];
     }

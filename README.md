@@ -4,15 +4,15 @@ Learn **Vue 3 inside a Laravel project**, the setup where Vue lives in `resource
 
 - **100 levels** in 12 modules, from "what is `{{ }}`" to testing a full feature.
 - **Popular packages are levels too.** Each one says what problem it solves, how to install it, and shows a small working demo.
-- Every level has a **live demo** and a **"How this works"** box. The box lists the files the level runs through, in order, with real `file:line` links that open in VS Code. You also get the demo's full source and a small **"Try it"** challenge.
+- Every level has a **live demo** and a **"How this works"** box. The box lists the files the level runs through, in order, with real `file:line` links: a normal **click** opens that exact line in VS Code. (Ctrl+click is only for `file:line` text in the VS Code terminal; in the browser it just opens a background tab. Firefox may ask "Open Visual Studio Code?" the first time. If you Ctrl+click or middle-click anyway, the lab opens the link for you and shows a one-time tip.) You also get the demo's full source and a small **"Try it"** challenge.
 - **Mark done** saves your progress in the database. The bar at the top has one cell per level.
 
-**Levels 1–44 are built** (modules 1–5, including 6 package levels). The rest are planned below and show as "soon" in the app.
+**Levels 1–55 are built** (modules 1–6, including 9 package levels). The rest are planned below and show as "soon" in the app.
 
 - **Light / Dark / System** switch in the header (saved in your browser, no white flash on reload). The whole lab is styled with a small Tailwind v4 design system; see [Design system](#design-system-tailwind-v4) below.
 - **Old Vue vs new Vue:** [docs/VUE-OLD-VS-NEW.md](docs/VUE-OLD-VS-NEW.md) compares the Options API, Vuex and Vue 2 / Nuxt 2 with today's `<script setup>`, Pinia and Vite, using the same example both ways. Level 44 shows it live.
 
-Stack: Laravel 12 (PHP 8.2+), SQLite, Vue 3.5 with `<script setup>`, Vue Router 5, Pinia 4 (setup stores), axios, Tailwind CSS 4.3 and Vite 8. No starter kit, no Inertia.
+Stack: Laravel 12 (PHP 8.2+), SQLite, Sanctum (SPA cookie login), spatie/laravel-permission, Vue 3.5 with `<script setup>`, Vue Router 5, Pinia 4 (setup stores), axios, Tailwind CSS 4.3 and Vite 8. No starter kit, no Inertia.
 
 ---
 
@@ -59,6 +59,38 @@ Then open **http://localhost:8000**.
 
 Deleted all the sample deals? Run `php artisan migrate:fresh --seed` to get them back. This also resets your level progress.
 
+### Login levels (module 6): demo users
+
+`php artisan migrate --seed` already makes them. On an older copy of the lab, run this once instead (it keeps your progress):
+
+```bash
+php artisan db:seed --class=AuthLabSeeder
+```
+
+| Email | Password | Role | May do |
+|---|---|---|---|
+| `admin@lab.test` | `password` | admin | everything: create, edit/delete any deal, see the user list |
+| `editor@lab.test` | `password` | editor | create deals, edit/delete only their own |
+| `viewer@lab.test` | `password` | viewer | look only (edit/delete their own deal) |
+
+These passwords are for this local lab only. Open the app at **http://localhost:8000** (not 127.0.0.1:8080 or another port) so Sanctum's cookie login works; other hosts can be added with `SANCTUM_STATEFUL_DOMAINS` in `.env`.
+
+**Level 55 (Login with GitHub / Google) is optional.** It needs your own free OAuth app keys in `.env` (`GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`). The callback URL is `http://localhost:8000/auth/github/callback` (or `/google/`). Without keys, the buttons explain what to add instead of breaking.
+
+**Why progress stays open:** "Mark done" (`/api/progress`) and levels 1–44 work without logging in, so nothing earlier breaks. Progress is one shared list for the whole lab (it's your own PC), not per user.
+
+### Updating an older copy
+
+```bash
+git pull
+composer install                              # new packages (Sanctum, spatie/laravel-permission, Socialite)
+npm install                                   # only if package.json changed
+php artisan migrate                           # adds the new tables, keeps your progress
+php artisan db:seed --class=AuthLabSeeder     # the demo users and roles (safe to run again)
+```
+
+Don't use `migrate:fresh` for an update: it wipes your progress.
+
 ### Dev tools that come installed
 
 | Tool | Where | What it shows |
@@ -97,16 +129,26 @@ Every file in the project starts with a comment that says what it does and where
 app/
   Http/Controllers/Api/
     DealController.php       CRUD for /api/deals (module 2)
+    Auth/AuthController.php  register, login, logout, GET /api/user (module 6)
+    OwnedDealController.php  deals with an owner + policy checks (levels 51–53)
+    RoleController.php       roles table + user list (level 52)
+  Http/Controllers/Auth/
+    SocialController.php     Login with GitHub / Google (level 55)
     LevelController.php      GET /api/levels: the level list
     ProgressController.php   GET/POST/DELETE /api/progress: "Mark done"
   Http/Requests/
     StoreDealRequest.php     validation rules → 422 errors (level 14)
     UpdateDealRequest.php
+    RegisterRequest.php      sign-up rules (level 46)
+    LoginRequest.php         login + rate limit (level 47)
+  Policies/
+    DealPolicy.php           who may edit / delete a deal (level 51)
   Http/Resources/
     DealResource.php         the JSON shape of a deal (level 17)
   Models/
-    Deal.php
+    Deal.php                 now has an owner: user_id (level 51)
     LevelProgress.php
+    User.php                 HasRoles from spatie/laravel-permission (level 52)
   Support/
     Levels.php               reads levels.json, finds real line numbers
 resources/
@@ -117,20 +159,25 @@ resources/
     bootstrap.js             axios settings
     router.js                URL → page (module 3)
     App.vue                  header + <RouterView />
-    pages/                   Home.vue, LevelPage.vue, NotFound.vue, demo/…
-    levels/                  Level01.vue … Level44.vue, one demo per level
+    pages/                   Home.vue, LevelPage.vue, Login.vue, NotFound.vue, demo/…
+    levels/                  Level01.vue … Level55.vue, one demo per level
     components/              shared pieces + demo/ child components
+    components/auth/         LoginForm, DemoLogin (switch user), UserMenu (header) — module 6
     components/base/         BaseButton, BaseCard, BaseInput, BaseBadge, BaseAlert, BaseModal (module 5)
     composables/             useDeals.js (level 18), useTheme.js (dark mode, level 33)
     content/oldVsNew.js      the old vs new code pairs (level 44)
-    stores/                  Pinia setup stores: lab, counter, deals, cart (module 4)
+    stores/                  Pinia setup stores: lab, counter, deals, cart (module 4), auth + toast (module 6)
+    directives/editorLink.js v-editor-link: Ctrl/middle-click on a VS Code link still works + a tip
+    lib/httpErrors.js        the axios interceptor for 401 / 403 / 419 / 429 (level 54)
     types/vue-router.d.ts    typed route meta (editor help only)
   css/app.css                ⭐ the Tailwind v4 design system (tokens, dark mode, utilities, components)
 docs/
   VUE-OLD-VS-NEW.md          Options API / Vuex / Vue 2 vs <script setup> / Pinia / Vite
 routes/
   web.php                    every URL → app.blade.php (except /api, dev tools…)
-  api.php                    JSON endpoints
+  api.php                    JSON endpoints (public, and the auth:sanctum group)
+database/seeders/
+  AuthLabSeeder.php          roles, permissions and the 3 demo users (safe to run again)
 tests/
   Feature/                   PHPUnit tests for every API endpoint + levels.json
   e2e/                       Playwright browser tests
@@ -153,7 +200,7 @@ tests/
 | 3 | 22–27 | Vue Router | ✅ built |
 | 4 | 28–32 | Pinia + TanStack Query | ✅ built |
 | 5 | 33–44 | Tailwind CSS v4 (dark mode, @theme, @utility, components, container queries, variants, animations) + modern Vue 3.5 and old vs new | ✅ built |
-| 6 | 45–55 | Login, roles and permissions (Sanctum, policies) | planned |
+| 6 | 45–55 | Login, roles and permissions (Sanctum, policies, gates, spatie/laravel-permission, Socialite) | ✅ built |
 | 7 | 56–61 | Real-world lists (pagination, search, filter, sort in the URL) | planned |
 | 8 | 62–66 | File uploads and images | planned |
 | 9 | 67–73 | Relationships (one-to-many, many-to-many) | planned |
@@ -175,6 +222,8 @@ The planned levels were renumbered when module 5 was added. A few small planned 
 
 **Module 5 · Tailwind CSS v4 and modern Vue 3.5:** 33 Dark mode with `@custom-variant` and Light / Dark / System · 34 Design tokens with `@theme` · 35 Your own utilities with `@utility` · 36 `@layer components` classes vs Vue components · 37 Breakpoints and container queries · 38 State variants: hover, focus, group, peer, aria, data-*, has-* · 39 Transitions, animations and a modal · 40 Arbitrary values · 41 Extract or keep the utilities? · 42 `defineModel()` and `useId()` · 43 `useTemplateRef()` and reactive props destructure · 44 Old vs new Vue side by side
 
+**Module 6 · Login, roles and permissions:** 45 📦 Sanctum for an SPA (CSRF cookie, `statefulApi()`) · 46 Register form with 422 errors · 47 Login and logout, with a login rate limit · 48 Who am I? `GET /api/user` · 49 Protect API routes (`auth:sanctum`) and pages (router guard, redirect back) · 50 Auth store in Pinia · 51 Policies and gates · 52 📦 spatie/laravel-permission roles · 53 Show or hide buttons by permission (the server still says 403) · 54 One axios interceptor for 401 / 403 / 419 / 429 · 55 📦 Socialite "Login with GitHub / Google" (optional, needs your keys)
+
 ---
 
 ## Package map
@@ -189,9 +238,9 @@ Every package here is free and open source. They're all checked to work on **PHP
 | 20 ✅ | `barryvdh/laravel-debugbar` | composer (dev) | queries, timing and memory for each request |
 | 21 ✅ | `laravel/telescope` | composer (dev) | a searchable history of requests, queries and errors |
 | 32 ✅ | `@tanstack/vue-query` | npm | API data with caching, refetching and mutations |
-| 45 | `laravel/sanctum` | composer | SPA login with cookies |
-| 52 | `spatie/laravel-permission` | composer | roles and permissions |
-| 55 | `laravel/socialite` | composer | "Login with Google/GitHub" (needs your own free OAuth app) |
+| 45 ✅ | `laravel/sanctum` | composer | SPA login with cookies |
+| 52 ✅ | `spatie/laravel-permission` | composer | roles and permissions |
+| 55 ✅ | `laravel/socialite` | composer | "Login with Google/GitHub" (needs your own free OAuth app) |
 | 60 | `spatie/laravel-query-builder` | composer | filters, sorts and includes from the URL |
 | 61 | `laravel/scout` (database driver) | composer | search without an external service |
 | 65 | `intervention/image` | composer | resize, crop and make thumbnails (uses GD, which is on in XAMPP) |

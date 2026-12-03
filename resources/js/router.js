@@ -9,6 +9,9 @@ import LevelPage from './pages/LevelPage.vue';
 import NotFound from './pages/NotFound.vue';
 import DealDetail from './pages/demo/DealDetail.vue';
 import SecretPage from './pages/demo/SecretPage.vue';
+import Login from './pages/Login.vue';
+import AccountPage from './pages/demo/AccountPage.vue';
+import { useAuthStore } from './stores/auth';
 
 const routes = [
     { path: '/', name: 'home', component: Home },
@@ -20,6 +23,10 @@ const routes = [
     { path: '/demo/deals/:id(\\d+)', name: 'demo-deal', component: DealDetail },
     // meta = your own extra info on a route. Its allowed keys are typed in types/vue-router.d.ts
     { path: '/demo/secret', name: 'demo-secret', component: SecretPage, meta: { needsKey: true } },
+
+    // Module 6: the login page, and a page only logged-in users may open (level 49)
+    { path: '/login', name: 'login', component: Login, meta: { guestOnly: true } },
+    { path: '/demo/account', name: 'demo-account', component: AccountPage, meta: { requiresAuth: true } },
 
     // LAZY route: this page's code is downloaded only when you open it (level 27)
     { path: '/demo/lazy', name: 'demo-lazy', component: () => import('./pages/demo/LazyPage.vue') },
@@ -34,11 +41,25 @@ const router = createRouter({
     scrollBehavior: () => ({ top: 0 }), // new page → start at the top
 });
 
-// NAVIGATION GUARD: runs before every page change (level 26)
-router.beforeEach((to) => {
+// NAVIGATION GUARD: runs before every page change (level 26, and level 49 for logins)
+router.beforeEach(async (to) => {
     if (to.meta.needsKey && localStorage.getItem('lab-key') !== 'yes') {
         // Not allowed → send them back to level 26 with a message in the query string
         return { name: 'level', params: { number: 26 }, query: { blocked: '1' } };
+    }
+
+    // Level 49: pages with meta.requiresAuth / meta.guestOnly need to know who is logged in.
+    if (to.meta.requiresAuth || to.meta.guestOnly) {
+        const auth = useAuthStore();
+        if (!auth.checked) await auth.fetchUser(); // first visit: ask Laravel (GET /api/user) once
+
+        if (to.meta.requiresAuth && !auth.isLoggedIn) {
+            // Not logged in → login page, and remember where they wanted to go
+            return { name: 'login', query: { redirect: to.fullPath } };
+        }
+        if (to.meta.guestOnly && auth.isLoggedIn) {
+            return to.query.redirect || '/levels/49'; // already logged in → no need for the login page
+        }
     }
     // returning nothing = "go ahead"
 });

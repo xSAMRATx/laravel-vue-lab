@@ -9,9 +9,16 @@ import { useLabStore } from './stores/lab';
 import ProgressStrip from './components/ProgressStrip.vue';
 import ThemeToggle from './components/ThemeToggle.vue';
 import BaseAlert from './components/base/BaseAlert.vue';
+import UserMenu from './components/auth/UserMenu.vue';
+import ToastHost from './components/ToastHost.vue';
+import { useAuthStore } from './stores/auth';
 
 const lab = useLabStore();
-onMounted(() => lab.load()); // fetch levels + progress once, for every page
+const auth = useAuthStore();
+onMounted(() => {
+    lab.load(); // fetch levels + progress once, for every page
+    if (!auth.checked) auth.fetchUser(); // who is logged in? (level 50) — the router guard may have asked already
+});
 </script>
 
 <template>
@@ -29,6 +36,7 @@ onMounted(() => lab.load()); // fetch levels + progress once, for every page
                 <span class="hidden text-muted md:inline" data-test="header-progress">{{ lab.done.length }} / 100 levels</span>
                 <ProgressStrip height="h-1.5" class="hidden w-28 md:flex" />
                 <a href="/element-flow" target="_blank" class="btn btn-ghost btn-sm hidden sm:inline-flex">Flow Tracer</a>
+                <UserMenu />
                 <ThemeToggle />
             </div>
         </div>
@@ -42,4 +50,6 @@ onMounted(() => lab.load()); // fetch levels + progress once, for every page
     <footer class="mx-auto max-w-5xl px-4 pb-10 text-xs text-faint">
         Tip: hold <kbd class="kbd">Alt</kbd> and click any button to see its full flow in Flow Tracer.
     </footer>
+
+    <ToastHost />
 </template>
