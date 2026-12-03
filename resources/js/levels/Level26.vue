@@ -18,15 +18,15 @@ function toggleKey() {
 
 <template>
     <!-- The guard sent you back here with ?blocked=1 -->
-    <p v-if="route.query.blocked" class="mb-3 rounded bg-red-50 p-2 text-red-700" data-test="blocked">
+    <p v-if="route.query.blocked" class="mb-3 rounded bg-red-50 dark:bg-red-500/10 p-2 text-danger" data-test="blocked">
         The guard stopped you: you don't have the key yet.
     </p>
 
     <p>Key: <strong data-test="key-state">{{ hasKey ? 'you have it' : 'no key' }}</strong></p>
     <div class="mt-3 flex gap-3">
-        <button type="button" class="rounded bg-slate-200 px-3 py-1" data-test="toggle-key" @click="toggleKey">
+        <button type="button" class="btn btn-secondary" data-test="toggle-key" @click="toggleKey">
             {{ hasKey ? 'Give the key back' : 'Take the key' }}
         </button>
-        <RouterLink to="/demo/secret" class="rounded bg-emerald-600 px-3 py-1 text-white" data-test="secret-link">Open the secret page</RouterLink>
+        <RouterLink to="/demo/secret" class="btn btn-primary" data-test="secret-link">Open the secret page</RouterLink>
     </div>
 </template>

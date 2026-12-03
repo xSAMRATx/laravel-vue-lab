@@ -22,17 +22,17 @@ async function makeEntries() {
 </script>
 
 <template>
-    <button type="button" class="rounded bg-emerald-600 px-3 py-1 text-white" data-test="telescope-run" @click="makeEntries">Make 2 requests</button>
-    <p v-if="status" class="mt-2 text-sm text-emerald-700">{{ status }}</p>
+    <button type="button" class="btn btn-primary" data-test="telescope-run" @click="makeEntries">Make 2 requests</button>
+    <p v-if="status" class="mt-2 text-sm text-accent">{{ status }}</p>
 
-    <a href="/telescope/requests" target="_blank" class="mt-3 inline-block text-emerald-700 underline">Open Telescope (/telescope)</a>
+    <a href="/telescope/requests" target="_blank" class="mt-3 inline-block text-accent underline">Open Telescope (/telescope)</a>
 
-    <ul class="mt-3 list-disc space-y-1 pl-5 text-sm text-slate-600">
+    <ul class="mt-3 list-disc space-y-1 pl-5 text-sm text-muted">
         <li><strong>Requests</strong>: each API call with its payload, response and the queries it ran.</li>
         <li><strong>Queries</strong>: every SQL statement; slow ones are highlighted.</li>
         <li><strong>Exceptions</strong> and <strong>Logs</strong>: errors with the full stack trace.</li>
     </ul>
-    <p class="mt-3 text-sm text-slate-500">
+    <p class="mt-3 text-sm text-muted">
         It only loads when APP_ENV=local (see AppServiceProvider). Clear old entries with <code>php artisan telescope:clear</code>.
     </p>
 </template>

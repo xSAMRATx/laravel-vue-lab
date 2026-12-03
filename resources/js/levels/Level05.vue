@@ -15,17 +15,17 @@ const extraBag = ref(false);
     <div class="grid gap-4 sm:grid-cols-2">
         <div class="space-y-3">
             <label class="block">
-                <span class="text-sm text-slate-600">Name</span>
-                <input v-model="name" data-test="name" class="mt-1 block w-full rounded border px-2 py-1" />
+                <span class="text-sm text-muted">Name</span>
+                <input v-model="name" data-test="name" class="input mt-1 block w-full" />
             </label>
             <label class="block">
-                <span class="text-sm text-slate-600">Travellers</span>
+                <span class="text-sm text-muted">Travellers</span>
                 <!-- .number turns the text "2" into the number 2 -->
-                <input v-model.number="travellers" type="number" min="1" class="mt-1 block w-full rounded border px-2 py-1" />
+                <input v-model.number="travellers" type="number" min="1" class="input mt-1 block w-full" />
             </label>
             <label class="block">
-                <span class="text-sm text-slate-600">Cabin</span>
-                <select v-model="cabin" class="mt-1 block w-full rounded border px-2 py-1">
+                <span class="text-sm text-muted">Cabin</span>
+                <select v-model="cabin" class="input mt-1 block w-full">
                     <option value="economy">Economy</option>
                     <option value="business">Business</option>
                 </select>
@@ -37,7 +37,7 @@ const extraBag = ref(false);
         </div>
 
         <!-- The same refs, shown live -->
-        <div class="rounded bg-slate-100 p-3 text-sm" data-test="preview">
+        <div class="panel text-sm" data-test="preview">
             <p class="font-semibold">Live preview</p>
             <p>Name: {{ name || '—' }}</p>
             <p>Travellers: {{ travellers }}</p>

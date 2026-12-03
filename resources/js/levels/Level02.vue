@@ -17,9 +17,9 @@ function add() {
 
     <div class="mt-3 flex gap-2">
         <!-- @click is short for v-on:click -->
-        <button type="button" class="rounded bg-emerald-600 px-3 py-1 text-white" @click="add">+ 1</button>
+        <button type="button" class="btn btn-primary" @click="add">+ 1</button>
         <!-- small code can go right in the template -->
-        <button type="button" class="rounded bg-slate-200 px-3 py-1" @click="count--">− 1</button>
-        <button type="button" class="rounded bg-slate-200 px-3 py-1" @click="count = 0">Reset</button>
+        <button type="button" class="btn btn-secondary" @click="count--">− 1</button>
+        <button type="button" class="btn btn-secondary" @click="count = 0">Reset</button>
     </div>
 </template>

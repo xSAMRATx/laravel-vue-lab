@@ -28,18 +28,18 @@ async function save() {
 </script>
 
 <template>
-    <p class="mb-3 text-sm text-slate-500">Press Save with the form as it is — Laravel will refuse it.</p>
+    <p class="mb-3 text-sm text-muted">Press Save with the form as it is — Laravel will refuse it.</p>
     <form class="space-y-3" @submit.prevent="save">
         <label class="block text-sm">Title
             <!-- red border only when there is an error for this field -->
-            <input v-model="form.title" class="mt-1 block w-full rounded border px-2 py-1" :class="errors.title ? 'border-red-500' : ''" />
-            <span v-if="errors.title" class="text-red-600" data-test="error-title">{{ errors.title[0] }}</span>
+            <input v-model="form.title" class="input mt-1 block w-full" :class="errors.title ? 'border-red-500 dark:border-red-400/40' : ''" />
+            <span v-if="errors.title" class="text-danger" data-test="error-title">{{ errors.title[0] }}</span>
         </label>
         <label class="block text-sm">Price (BDT)
-            <input v-model.number="form.price" type="number" class="mt-1 block w-40 rounded border px-2 py-1" :class="errors.price ? 'border-red-500' : ''" />
-            <span v-if="errors.price" class="block text-red-600" data-test="error-price">{{ errors.price[0] }}</span>
+            <input v-model.number="form.price" type="number" class="input mt-1 block w-40" :class="errors.price ? 'border-red-500 dark:border-red-400/40' : ''" />
+            <span v-if="errors.price" class="block text-danger" data-test="error-price">{{ errors.price[0] }}</span>
         </label>
-        <button class="rounded bg-emerald-600 px-3 py-1.5 text-white">Save</button>
-        <span v-if="saved" class="ml-3 text-emerald-700">{{ saved }}</span>
+        <button class="btn btn-primary">Save</button>
+        <span v-if="saved" class="ml-3 text-accent">{{ saved }}</span>
     </form>
 </template>

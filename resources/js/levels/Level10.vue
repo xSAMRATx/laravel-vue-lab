@@ -22,7 +22,7 @@ const createdAt = '2026-12-01T08:30:00+06:00';
 
 <template>
     <label class="block text-sm">Travel date
-        <input v-model="travelDate" type="date" data-test="travel-date" class="mt-1 block rounded border px-2 py-1" />
+        <input v-model="travelDate" type="date" data-test="travel-date" class="input mt-1 block" />
     </label>
 
     <ul class="mt-3 space-y-1 text-sm">

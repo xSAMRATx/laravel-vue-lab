@@ -15,10 +15,10 @@ onMounted(async () => {
 </script>
 
 <template>
-    <p class="mb-2 text-sm text-slate-600">Each link goes to the same page component with a different :id.</p>
+    <p class="mb-2 text-sm text-muted">Each link goes to the same page component with a different :id.</p>
     <ul class="space-y-1">
         <li v-for="deal in deals" :key="deal.id">
-            <RouterLink :to="{ name: 'demo-deal', params: { id: deal.id } }" class="text-emerald-700 hover:underline">
+            <RouterLink :to="{ name: 'demo-deal', params: { id: deal.id } }" class="text-accent hover:underline">
                 /demo/deals/{{ deal.id }} — {{ deal.title }}
             </RouterLink>
         </li>

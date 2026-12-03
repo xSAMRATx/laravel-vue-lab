@@ -1,29 +1,26 @@
 /*
- * stores/deals.js — a store that loads data from Laravel ONCE and shares it (level 30).
- * Flow: any component → useDealsStore().fetch() → GET /api/deals (only if not loaded yet) → state.items.
+ * stores/deals.js — a setup store that loads data from Laravel ONCE and shares it (level 30).
+ * Flow: any component → useDealsStore().fetch() → GET /api/deals (only if not loaded yet) → items.
  */
 import { defineStore } from 'pinia';
+import { computed, ref } from 'vue';
 import axios from 'axios';
 
-export const useDealsStore = defineStore('deals', {
-    state: () => ({
-        items: [],
-        loadedAt: null,  // when we last asked Laravel
-        requests: 0,     // how many times we really called the API (to prove the caching)
-    }),
+export const useDealsStore = defineStore('deals', () => {
+    const items = ref([]);
+    const loadedAt = ref(null); // when we last asked Laravel
+    const requests = ref(0);    // how many times we really called the API (to prove the caching)
 
-    getters: {
-        activeDeals: (state) => state.items.filter((deal) => deal.active),
-        cheapest: (state) => [...state.items].sort((a, b) => a.price - b.price)[0] ?? null,
-    },
+    const activeDeals = computed(() => items.value.filter((deal) => deal.active));
+    const cheapest = computed(() => items.value.toSorted((a, b) => a.price - b.price)[0] ?? null);
 
-    actions: {
-        // force = true skips the cache and asks Laravel again
-        async fetch(force = false) {
-            if (this.loadedAt && !force) return;
-            this.requests++;
-            this.items = (await axios.get('/api/deals')).data;
-            this.loadedAt = new Date().toLocaleTimeString();
-        },
-    },
+    // force = true skips the cache and asks Laravel again
+    async function fetch(force = false) {
+        if (loadedAt.value && !force) return;
+        requests.value++;
+        items.value = (await axios.get('/api/deals')).data;
+        loadedAt.value = new Date().toLocaleTimeString();
+    }
+
+    return { items, loadedAt, requests, activeDeals, cheapest, fetch };
 });

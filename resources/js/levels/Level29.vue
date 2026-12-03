@@ -17,15 +17,15 @@ const { add, reset } = counter;
 
 <template>
     <p>count: <strong data-test="g-count">{{ count }}</strong> · double (getter): <strong data-test="g-double">{{ double }}</strong></p>
-    <p v-if="isBig" class="text-amber-700">isBig getter says: 10 or more!</p>
+    <p v-if="isBig" class="text-amber-700 dark:text-amber-300">isBig getter says: 10 or more!</p>
 
     <div class="mt-3 flex flex-wrap gap-2">
-        <button type="button" class="rounded bg-emerald-600 px-3 py-1 text-white" data-test="add-5" @click="add(5)">add(5)</button>
-        <button type="button" class="rounded bg-slate-200 px-3 py-1" @click="add(-1)">add(-1)</button>
-        <button type="button" class="rounded bg-slate-200 px-3 py-1" @click="reset">reset()</button>
+        <button type="button" class="btn btn-primary" data-test="add-5" @click="add(5)">add(5)</button>
+        <button type="button" class="btn btn-secondary" @click="add(-1)">add(-1)</button>
+        <button type="button" class="btn btn-secondary" @click="reset">reset()</button>
     </div>
 
-    <ul class="mt-3 text-sm text-slate-500">
+    <ul class="mt-3 text-sm text-muted">
         <li v-for="(line, i) in history.slice(0, 5)" :key="i">{{ line }}</li>
     </ul>
 </template>

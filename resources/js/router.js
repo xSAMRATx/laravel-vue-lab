@@ -1,7 +1,7 @@
 /*
  * router.js — maps URLs to Vue pages (Vue Router).
  * Flow: Laravel sends app.blade.php for every URL (routes/web.php) → Vue Router reads the URL → shows the page below.
- * Levels 27–27 explain each part of this file.
+ * Levels 22–27 explain each part of this file.
  */
 import { createRouter, createWebHistory } from 'vue-router';
 import Home from './pages/Home.vue';
@@ -18,6 +18,7 @@ const routes = [
 
     // Demo pages used by the router levels
     { path: '/demo/deals/:id(\\d+)', name: 'demo-deal', component: DealDetail },
+    // meta = your own extra info on a route. Its allowed keys are typed in types/vue-router.d.ts
     { path: '/demo/secret', name: 'demo-secret', component: SecretPage, meta: { needsKey: true } },
 
     // LAZY route: this page's code is downloaded only when you open it (level 27)

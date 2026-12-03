@@ -8,8 +8,8 @@ const counter = useCounterStore();
 </script>
 
 <template>
-    <div class="rounded border p-3">
-        <p class="mb-2 text-xs uppercase text-slate-500">Component B (display)</p>
+    <div class="rounded-xl border border-line p-3">
+        <p class="mb-2 text-xs uppercase text-muted">Component B (display)</p>
         <p class="text-3xl font-bold" data-test="store-count">{{ counter.count }}</p>
     </div>
 </template>

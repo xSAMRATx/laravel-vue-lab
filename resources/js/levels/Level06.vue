@@ -23,19 +23,19 @@ const taka = (amount) => 'BDT ' + amount.toLocaleString('en-US');
 <template>
     <div class="grid gap-3 sm:grid-cols-3">
         <label class="block text-sm">Price per person
-            <input v-model.number="price" type="number" min="0" class="mt-1 block w-full rounded border px-2 py-1" />
+            <input v-model.number="price" type="number" min="0" class="input mt-1 block w-full" />
         </label>
         <label class="block text-sm">Travellers
-            <input v-model.number="travellers" type="number" min="1" class="mt-1 block w-full rounded border px-2 py-1" />
+            <input v-model.number="travellers" type="number" min="1" class="input mt-1 block w-full" />
         </label>
         <label class="block text-sm">Promo code
-            <input v-model="promo" data-test="promo" placeholder="CSN10" class="mt-1 block w-full rounded border px-2 py-1" />
+            <input v-model="promo" data-test="promo" placeholder="CSN10" class="input mt-1 block w-full" />
         </label>
     </div>
 
     <dl class="mt-4 space-y-1 text-sm">
         <div class="flex justify-between"><dt>Subtotal</dt><dd>{{ taka(subtotal) }}</dd></div>
-        <div class="flex justify-between text-emerald-700"><dt>Discount</dt><dd>− {{ taka(discount) }}</dd></div>
+        <div class="flex justify-between text-accent"><dt>Discount</dt><dd>− {{ taka(discount) }}</dd></div>
         <div class="flex justify-between border-t pt-1 text-base font-bold"><dt>Total</dt><dd data-test="total">{{ taka(total) }}</dd></div>
     </dl>
 </template>

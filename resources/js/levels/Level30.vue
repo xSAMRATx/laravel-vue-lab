@@ -15,10 +15,10 @@ onMounted(() => dealsStore.fetch());
         API calls made: <strong data-test="requests">{{ dealsStore.requests }}</strong>
         · loaded at {{ dealsStore.loadedAt ?? '…' }}
     </p>
-    <p class="text-sm text-slate-500">Go to level 29 and come back: the number stays the same — no new request.</p>
+    <p class="text-sm text-muted">Go to level 29 and come back: the number stays the same — no new request.</p>
 
     <p class="mt-3">Active deals (getter): <strong>{{ dealsStore.activeDeals.length }}</strong> of {{ dealsStore.items.length }}</p>
     <p v-if="dealsStore.cheapest">Cheapest (getter): {{ dealsStore.cheapest.title }} — {{ dealsStore.cheapest.price_label }}</p>
 
-    <button type="button" class="mt-3 rounded bg-slate-200 px-3 py-1 text-sm" data-test="refresh" @click="dealsStore.fetch(true)">Refresh from Laravel</button>
+    <button type="button" class="btn btn-secondary mt-3" data-test="refresh" @click="dealsStore.fetch(true)">Refresh from Laravel</button>
 </template>

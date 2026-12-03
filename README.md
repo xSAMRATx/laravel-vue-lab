@@ -2,14 +2,17 @@
 
 Learn **Vue 3 inside a Laravel project**, the setup where Vue lives in `resources/js` and Vite builds it, one small level at a time.
 
-- **100 levels** in 11 modules, from "what is `{{ }}`" to testing a full feature.
+- **100 levels** in 12 modules, from "what is `{{ }}`" to testing a full feature.
 - **Popular packages are levels too.** Each one says what problem it solves, how to install it, and shows a small working demo.
 - Every level has a **live demo** and a **"How this works"** box. The box lists the files the level runs through, in order, with real `file:line` links that open in VS Code. You also get the demo's full source and a small **"Try it"** challenge.
 - **Mark done** saves your progress in the database. The bar at the top has one cell per level.
 
-**Levels 1–32 are built** (modules 1–4, including 6 package levels). The rest are planned below and show as "soon" in the app.
+**Levels 1–44 are built** (modules 1–5, including 6 package levels). The rest are planned below and show as "soon" in the app.
 
-Stack: Laravel 12 (PHP 8.2+), SQLite, Vue 3 with `<script setup>`, Vue Router, Pinia, axios, Tailwind CSS 4 and Vite. No starter kit, no Inertia.
+- **Light / Dark / System** switch in the header (saved in your browser, no white flash on reload). The whole lab is styled with a small Tailwind v4 design system; see [Design system](#design-system-tailwind-v4) below.
+- **Old Vue vs new Vue:** [docs/VUE-OLD-VS-NEW.md](docs/VUE-OLD-VS-NEW.md) compares the Options API, Vuex and Vue 2 / Nuxt 2 with today's `<script setup>`, Pinia and Vite, using the same example both ways. Level 44 shows it live.
+
+Stack: Laravel 12 (PHP 8.2+), SQLite, Vue 3.5 with `<script setup>`, Vue Router 5, Pinia 4 (setup stores), axios, Tailwind CSS 4.3 and Vite 8. No starter kit, no Inertia.
 
 ---
 
@@ -115,10 +118,16 @@ resources/
     router.js                URL → page (module 3)
     App.vue                  header + <RouterView />
     pages/                   Home.vue, LevelPage.vue, NotFound.vue, demo/…
-    levels/                  Level01.vue … Level32.vue, one demo per level
+    levels/                  Level01.vue … Level44.vue, one demo per level
     components/              shared pieces + demo/ child components
-    composables/useDeals.js  reusable API logic (level 18)
-    stores/                  Pinia stores: lab, counter, deals, cart (module 4)
+    components/base/         BaseButton, BaseCard, BaseInput, BaseBadge, BaseAlert, BaseModal (module 5)
+    composables/             useDeals.js (level 18), useTheme.js (dark mode, level 33)
+    content/oldVsNew.js      the old vs new code pairs (level 44)
+    stores/                  Pinia setup stores: lab, counter, deals, cart (module 4)
+    types/vue-router.d.ts    typed route meta (editor help only)
+  css/app.css                ⭐ the Tailwind v4 design system (tokens, dark mode, utilities, components)
+docs/
+  VUE-OLD-VS-NEW.md          Options API / Vuex / Vue 2 vs <script setup> / Pinia / Vite
 routes/
   web.php                    every URL → app.blade.php (except /api, dev tools…)
   api.php                    JSON endpoints
@@ -130,7 +139,7 @@ tests/
 ### Adding a level later
 
 1. Edit the level's entry in `resources/levels/levels.json`: set `"built": true` and add `goal`, `flow`, `files` and `challenge`. Package levels also get a `package` with `name` and `install`.
-2. Create `resources/js/levels/LevelNN.vue`. Use two digits, like `Level33.vue`.
+2. Create `resources/js/levels/LevelNN.vue`. Use two digits, like `Level45.vue`.
 3. For each file under `files`, give a `find` text that appears on the line you mean. The app looks up the line number itself, so it never goes out of date. `php artisan test` fails if a file or a `find` text is missing.
 
 ---
@@ -143,13 +152,16 @@ tests/
 | 2 | 11–21 | CRUD with the Laravel API + vee-validate/Zod, Debugbar, Telescope | ✅ built |
 | 3 | 22–27 | Vue Router | ✅ built |
 | 4 | 28–32 | Pinia + TanStack Query | ✅ built |
-| 5 | 33–45 | Login, roles and permissions (Sanctum, policies) | planned |
-| 6 | 46–53 | Real-world lists (pagination, search, filter, sort in the URL) | planned |
-| 7 | 54–59 | File uploads and images | planned |
-| 8 | 60–67 | Relationships (one-to-many, many-to-many) | planned |
-| 9 | 68–79 | Queues, mail, notifications and real-time (Reverb) | planned |
-| 10 | 80–89 | Cache, scheduler, exports and UI extras | planned |
-| 11 | 90–100 | Testing and code quality | planned |
+| 5 | 33–44 | Tailwind CSS v4 (dark mode, @theme, @utility, components, container queries, variants, animations) + modern Vue 3.5 and old vs new | ✅ built |
+| 6 | 45–55 | Login, roles and permissions (Sanctum, policies) | planned |
+| 7 | 56–61 | Real-world lists (pagination, search, filter, sort in the URL) | planned |
+| 8 | 62–66 | File uploads and images | planned |
+| 9 | 67–73 | Relationships (one-to-many, many-to-many) | planned |
+| 10 | 74–82 | Queues, mail, notifications and real-time (Reverb) | planned |
+| 11 | 83–91 | Cache, scheduler, exports and UI extras | planned |
+| 12 | 92–100 | Testing and code quality | planned |
+
+The planned levels were renumbered when module 5 was added. A few small planned levels were merged (for example "logout" into "login"), so the total is still 100.
 
 ### Built levels
 
@@ -160,6 +172,8 @@ tests/
 **Module 3 · Vue Router:** 22 RouterLink and RouterView · 23 Route params · 24 Query strings · 25 `router.push()` · 26 Navigation guards · 27 Lazy pages and the 404 route
 
 **Module 4 · Pinia and API caching:** 28 Your first store · 29 Getters and actions · 30 A store that talks to Laravel · 31 A cart that survives reloads · 32 📦 TanStack Query
+
+**Module 5 · Tailwind CSS v4 and modern Vue 3.5:** 33 Dark mode with `@custom-variant` and Light / Dark / System · 34 Design tokens with `@theme` · 35 Your own utilities with `@utility` · 36 `@layer components` classes vs Vue components · 37 Breakpoints and container queries · 38 State variants: hover, focus, group, peer, aria, data-*, has-* · 39 Transitions, animations and a modal · 40 Arbitrary values · 41 Extract or keep the utilities? · 42 `defineModel()` and `useId()` · 43 `useTemplateRef()` and reactive props destructure · 44 Old vs new Vue side by side
 
 ---
 
@@ -175,28 +189,44 @@ Every package here is free and open source. They're all checked to work on **PHP
 | 20 ✅ | `barryvdh/laravel-debugbar` | composer (dev) | queries, timing and memory for each request |
 | 21 ✅ | `laravel/telescope` | composer (dev) | a searchable history of requests, queries and errors |
 | 32 ✅ | `@tanstack/vue-query` | npm | API data with caching, refetching and mutations |
-| 33 | `laravel/sanctum` | composer | SPA login with cookies |
-| 42 | `spatie/laravel-permission` | composer | roles and permissions |
-| 45 | `laravel/socialite` | composer | "Login with Google/GitHub" (needs your own free OAuth app) |
-| 52 | `spatie/laravel-query-builder` | composer | filters, sorts and includes from the URL |
-| 53 | `laravel/scout` (database driver) | composer | search without an external service |
-| 58 | `intervention/image` | composer | resize, crop and make thumbnails (uses GD, which is on in XAMPP) |
-| 59 | `spatie/laravel-medialibrary` | composer | files and images attached to models |
-| 66 | `vuedraggable` | npm | drag-and-drop to reorder |
-| 67 | `spatie/laravel-activitylog` | composer | who changed what, and when |
-| 76 | `laravel/reverb` | composer | your own WebSocket server (runs on Windows; Linux is smoother) |
-| 77 | `laravel-echo` + `pusher-js` | npm | live updates in Vue |
-| 83–84 | `maatwebsite/excel` | composer | Excel/CSV export and import (needs the zip and gd PHP extensions: in XAMPP's php.ini make sure `extension=zip` and `extension=gd` are not commented out) |
-| 85 | `barryvdh/laravel-dompdf` | composer | PDF downloads |
-| 86 | `vue-chartjs` + `chart.js` | npm | charts |
-| 87 | `vue-i18n` | npm | English / বাংলা translations |
-| 88 | `laravel/pulse` | composer | an app health dashboard (**optional: needs MySQL or PostgreSQL, not SQLite**) |
-| 93 | `pestphp/pest` | composer (dev) | nicer PHP tests |
-| 94 | `larastan/larastan` | composer (dev) | finds bugs without running the code |
-| 95–97 | `vitest` + `@vue/test-utils` | npm (dev) | tests for Vue components and stores |
-| 98 | `@playwright/test` | npm (dev) | full browser tests (already used for this lab's own tests) |
+| 45 | `laravel/sanctum` | composer | SPA login with cookies |
+| 52 | `spatie/laravel-permission` | composer | roles and permissions |
+| 55 | `laravel/socialite` | composer | "Login with Google/GitHub" (needs your own free OAuth app) |
+| 60 | `spatie/laravel-query-builder` | composer | filters, sorts and includes from the URL |
+| 61 | `laravel/scout` (database driver) | composer | search without an external service |
+| 65 | `intervention/image` | composer | resize, crop and make thumbnails (uses GD, which is on in XAMPP) |
+| 66 | `spatie/laravel-medialibrary` | composer | files and images attached to models |
+| 72 | `vuedraggable` | npm | drag-and-drop to reorder |
+| 73 | `spatie/laravel-activitylog` | composer | who changed what, and when |
+| 80 | `laravel/reverb` | composer | your own WebSocket server (runs on Windows; Linux is smoother) |
+| 81 | `laravel-echo` + `pusher-js` | npm | live updates in Vue |
+| 86–87 | `maatwebsite/excel` | composer | Excel/CSV export and import (needs the zip and gd PHP extensions: in XAMPP's php.ini make sure `extension=zip` and `extension=gd` are not commented out) |
+| 88 | `barryvdh/laravel-dompdf` | composer | PDF downloads |
+| 89 | `vue-chartjs` + `chart.js` | npm | charts |
+| 90 | `vue-i18n` | npm | English / বাংলা translations |
+| 91 | `laravel/pulse` | composer | an app health dashboard (**optional: needs MySQL or PostgreSQL, not SQLite**) |
+| 95 | `pestphp/pest` | composer (dev) | nicer PHP tests |
+| 96 | `larastan/larastan` | composer (dev) | finds bugs without running the code |
+| 97 | `vitest` + `@vue/test-utils` | npm (dev) | tests for Vue components and stores |
+| 99 | `@playwright/test` | npm (dev) | full browser tests (already used for this lab's own tests) |
 
 Left out on purpose: anything that needs `pcntl` (not on Windows PHP), Horizon (Redis only) and anything with a paid key.
+
+---
+
+## Design system (Tailwind v4)
+
+Everything reusable lives in `resources/css/app.css`, in this order:
+
+| Part | What it does | Example |
+|---|---|---|
+| `@custom-variant dark` | `dark:` follows the `dark` class on `<html>` (set by the header switch) | `bg-white dark:bg-slate-900` |
+| `@theme` | design tokens, each one becomes utilities | `--color-brand-500` → `bg-brand-500`, `--radius-card` → `rounded-card` |
+| `.dark { … }` | the dark values of the semantic colours | `bg-surface`, `text-ink`, `border-line` switch by themselves |
+| `@utility` | your own utilities (they work with `hover:`, `md:`, `dark:`) | `glass`, `text-gradient`, `bg-dots`, `tap-44` |
+| `@layer components` | small reusable classes, usable in Blade too | `btn btn-primary`, `card`, `input`, `badge badge-brand` |
+
+On top of these classes sit the Vue components in `resources/js/components/base/`. Use the semantic colours (`bg-surface`, `text-muted`, `border-line`) for anything that should work in both modes.
 
 ---
 

@@ -28,13 +28,13 @@ onMounted(load);
 </script>
 
 <template>
-    <p v-if="loading" class="text-slate-500">Loading deals…</p>
-    <p v-else-if="error" class="text-red-600">{{ error }}</p>
-    <ul v-else class="divide-y" data-test="deal-list">
+    <p v-if="loading" class="text-muted">Loading deals…</p>
+    <p v-else-if="error" class="text-danger">{{ error }}</p>
+    <ul v-else class="divide-y divide-line" data-test="deal-list">
         <li v-for="deal in deals" :key="deal.id" class="flex justify-between py-2">
             <span>{{ deal.title }}</span>
-            <span class="text-slate-500">{{ deal.price_label }}</span>
+            <span class="text-muted">{{ deal.price_label }}</span>
         </li>
     </ul>
-    <button type="button" class="mt-3 rounded bg-slate-200 px-3 py-1 text-sm" @click="load">Reload</button>
+    <button type="button" class="btn btn-secondary mt-3" @click="load">Reload</button>
 </template>

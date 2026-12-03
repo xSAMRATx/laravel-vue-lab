@@ -27,13 +27,13 @@ function open(tab) {
             :key="tab"
             type="button"
             :data-test="`tab-${tab}`"
-            class="rounded px-3 py-1 capitalize"
-            :class="active === tab ? 'bg-emerald-600 text-white' : 'bg-slate-200'"
+            class="btn capitalize"
+            :class="active === tab ? 'btn-primary' : 'btn-secondary'"
             @click="open(tab)"
         >
             {{ tab }}
         </button>
     </div>
-    <p class="mt-3 rounded bg-slate-100 p-3" data-test="tab-text">{{ tabs[active] }}</p>
-    <p class="mt-2 text-sm text-slate-500">URL now: <span class="font-mono">{{ route.fullPath }}</span></p>
+    <p class="mt-3 panel" data-test="tab-text">{{ tabs[active] }}</p>
+    <p class="mt-2 text-sm text-muted">URL now: <span class="font-mono">{{ route.fullPath }}</span></p>
 </template>

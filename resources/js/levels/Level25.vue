@@ -18,8 +18,8 @@ function go() {
 <template>
     <form class="flex items-center gap-2" @submit.prevent="go">
         <span>Open deal #</span>
-        <input v-model.number="id" data-test="go-id" type="number" min="1" class="w-20 rounded border px-2 py-1" />
-        <button class="rounded bg-emerald-600 px-3 py-1 text-white">Go</button>
+        <input v-model.number="id" data-test="go-id" type="number" min="1" class="input w-20" />
+        <button class="btn btn-primary">Go</button>
     </form>
-    <p class="mt-2 text-sm text-slate-500">After it opens, use the page's "← Back" button (router.back()).</p>
+    <p class="mt-2 text-sm text-muted">After it opens, use the page's "← Back" button (router.back()).</p>
 </template>

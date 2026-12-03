@@ -2,14 +2,15 @@
 import { test, expect } from '@playwright/test';
 
 test.beforeEach(async ({ request }) => {
-    // Start every test with no progress
-    for (const n of [1, 2, 9]) await request.delete(`/api/progress/${n}`);
+    // Start every test with NO progress: ask which levels are done, then undo each one
+    const { done } = await (await request.get('/api/progress')).json();
+    for (const n of done) await request.delete(`/api/progress/${n}`);
 });
 
-test('levels page shows all 11 modules and the progress text', async ({ page }) => {
+test('levels page shows all 12 modules and the progress text', async ({ page }) => {
     await page.goto('/');
     await expect(page.getByTestId('progress-text')).toHaveText('0 of 100 levels done');
-    await expect(page.locator('[data-test^="module-"]')).toHaveCount(11);
+    await expect(page.locator('[data-test^="module-"]')).toHaveCount(12);
     await expect(page.getByRole('link', { name: '1 Your first component' })).toBeVisible();
     await expect(page.getByText('Install Sanctum for an SPA · soon')).toBeVisible();
 });

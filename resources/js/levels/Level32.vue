@@ -29,20 +29,20 @@ const addDeal = useMutation({
 </script>
 
 <template>
-    <p class="text-sm text-slate-500">
+    <p class="text-sm text-muted">
         <span v-if="isFetching" data-test="vq-fetching">Fetching…</span>
         <span v-else>Cached at {{ new Date(dataUpdatedAt).toLocaleTimeString() }} — leave and come back within 30 s: no new request.</span>
     </p>
 
     <form class="mt-3 flex gap-2" @submit.prevent="addDeal.mutate({ title, price: 20000 })">
-        <input v-model="title" data-test="vq-title" placeholder="New deal title" class="rounded border px-2 py-1" />
-        <button class="rounded bg-emerald-600 px-3 py-1 text-white disabled:opacity-50" :disabled="addDeal.isPending.value">Add</button>
+        <input v-model="title" data-test="vq-title" placeholder="New deal title" class="input" />
+        <button class="btn btn-primary" :disabled="addDeal.isPending.value">Add</button>
     </form>
-    <p v-if="addDeal.isError.value" class="text-sm text-red-600">{{ addDeal.error.value?.response?.data?.message }}</p>
+    <p v-if="addDeal.isError.value" class="text-sm text-danger">{{ addDeal.error.value?.response?.data?.message }}</p>
 
-    <p v-if="isPending" class="mt-3 text-slate-500">Loading…</p>
-    <p v-else-if="error" class="mt-3 text-red-600">Could not load deals.</p>
-    <ul v-else class="mt-3 divide-y" data-test="vq-list">
-        <li v-for="deal in deals" :key="deal.id" class="py-1.5">{{ deal.title }} <span class="text-sm text-slate-500">{{ deal.price_label }}</span></li>
+    <p v-if="isPending" class="mt-3 text-muted">Loading…</p>
+    <p v-else-if="error" class="mt-3 text-danger">Could not load deals.</p>
+    <ul v-else class="mt-3 divide-y divide-line" data-test="vq-list">
+        <li v-for="deal in deals" :key="deal.id" class="py-1.5">{{ deal.title }} <span class="text-sm text-muted">{{ deal.price_label }}</span></li>
     </ul>
 </template>

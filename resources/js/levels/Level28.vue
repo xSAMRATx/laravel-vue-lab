@@ -13,7 +13,7 @@ import CounterDisplay from '../components/demo/CounterDisplay.vue';
         <CounterButtons />
         <CounterDisplay />
     </div>
-    <p class="mt-3 text-sm text-slate-500">
+    <p class="mt-3 text-sm text-muted">
         Leave this page and come back: the number is still there, because the store lives as long as the app (until a full reload).
     </p>
 </template>

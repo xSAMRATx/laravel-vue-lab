@@ -67,7 +67,7 @@ class LevelsTest extends TestCase
     {
         $response = $this->getJson('/api/levels')->assertOk();
 
-        $response->assertJsonCount(11, 'modules')->assertJsonCount(100, 'levels');
+        $response->assertJsonCount(12, 'modules')->assertJsonCount(100, 'levels');
         $first = $response->json('levels.0.files.0');
         $this->assertSame('resources/js/levels/Level01.vue', $first['file']);
         $this->assertIsInt($first['line']);
