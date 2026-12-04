@@ -13,7 +13,10 @@ use App\Http\Controllers\Api\LabStatsController;
 use App\Http\Controllers\Api\LevelController;
 use App\Http\Controllers\Api\OwnedDealController;
 use App\Http\Controllers\Api\ProgressController;
+use App\Http\Controllers\Api\QueryBuilderTripController;
 use App\Http\Controllers\Api\RoleController;
+use App\Http\Controllers\Api\ScoutTripController;
+use App\Http\Controllers\Api\TripController;
 use Illuminate\Support\Facades\Route;
 
 // The level list for the Home page and every level page.
@@ -28,6 +31,11 @@ Route::delete('/progress/{level}', [ProgressController::class, 'destroy'])->wher
 // Deals CRUD (module 2). apiResource creates 5 routes in one line:
 // GET /deals (index), POST /deals (store), GET /deals/{deal} (show), PUT /deals/{deal} (update), DELETE /deals/{deal} (destroy)
 Route::apiResource('deals', DealController::class);
+
+// ---------- Module 7: real-world lists (read-only, open to guests) ----------
+Route::get('/trips', [TripController::class, 'index']);                   // levels 56–59: page, search, filters, sort
+Route::get('/qb/trips', [QueryBuilderTripController::class, 'index']);    // level 60: spatie/laravel-query-builder
+Route::get('/scout/trips', [ScoutTripController::class, 'index']);        // level 61: Laravel Scout (database driver)
 
 // ---------- Module 6: login, roles and permissions ----------
 

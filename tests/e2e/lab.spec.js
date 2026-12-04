@@ -13,7 +13,8 @@ test('levels page shows all 12 modules and the progress text', async ({ page }) 
     await expect(page.locator('[data-test^="module-"]')).toHaveCount(12);
     await expect(page.getByRole('link', { name: '1 Your first component' })).toBeVisible();
     await expect(page.getByRole('link', { name: '45 Install Sanctum for an SPA' })).toBeVisible();
-    await expect(page.getByText('Laravel pagination: page buttons and "load more" · soon')).toBeVisible();
+    await expect(page.getByRole('link', { name: '56 Laravel pagination: page buttons and "load more"' })).toBeVisible();
+    await expect(page.getByText('Upload a file with FormData and a progress bar · soon')).toBeVisible();
 });
 
 test('mark done updates the progress and survives a reload', async ({ page }) => {
