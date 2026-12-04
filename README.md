@@ -7,7 +7,7 @@ Learn **Vue 3 inside a Laravel project**, the setup where Vue lives in `resource
 - Every level has a **live demo** and a **"How this works"** box. The box lists the files the level runs through, in order, with real `file:line` links: a normal **click** opens that exact line in VS Code. (Ctrl+click is only for `file:line` text in the VS Code terminal; in the browser it just opens a background tab. Firefox may ask "Open Visual Studio Code?" the first time. If you Ctrl+click or middle-click anyway, the lab opens the link for you and shows a one-time tip.) You also get the demo's full source and a small **"Try it"** challenge.
 - **Mark done** saves your progress in the database. The bar at the top has one cell per level.
 
-**Levels 1–55 are built** (modules 1–6, including 9 package levels). The rest are planned below and show as "soon" in the app.
+**Levels 1–61 are built** (modules 1–7, including 11 package levels). The rest are planned below and show as "soon" in the app.
 
 - **Light / Dark / System** switch in the header (saved in your browser, no white flash on reload). The whole lab is styled with a small Tailwind v4 design system; see [Design system](#design-system-tailwind-v4) below.
 - **Old Vue vs new Vue:** [docs/VUE-OLD-VS-NEW.md](docs/VUE-OLD-VS-NEW.md) compares the Options API, Vuex and Vue 2 / Nuxt 2 with today's `<script setup>`, Pinia and Vite, using the same example both ways. Level 44 shows it live.
@@ -79,16 +79,27 @@ These passwords are for this local lab only. Open the app at **http://localhost:
 
 **Level 55 (Login with GitHub / Google) is optional.** It needs your own free OAuth app keys in `.env` (`GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`). The callback URL is `http://localhost:8000/auth/github/callback` (or `/google/`). Without keys, the buttons explain what to add instead of breaking.
 
+### List levels (module 7): sample trips
+
+Levels 56–61 use a separate, read-only `trips` table with 60 sample trips, so the small deal lists in levels 11–32 stay small. `php artisan migrate --seed` already fills it. On an older copy, run this once (safe to run again; it only refills the trips table and keeps your progress, deals and users):
+
+```bash
+php artisan db:seed --class=ListLabSeeder
+```
+
+Level 61 uses Laravel Scout's **database** driver: no search server and no `.env` change (the lab's `config/scout.php` defaults to it).
+
 **Why progress stays open:** "Mark done" (`/api/progress`) and levels 1–44 work without logging in, so nothing earlier breaks. Progress is one shared list for the whole lab (it's your own PC), not per user.
 
 ### Updating an older copy
 
 ```bash
 git pull
-composer install                              # new packages (Sanctum, spatie/laravel-permission, Socialite)
+composer install                              # new packages (Sanctum, spatie/laravel-permission, Socialite, query-builder, Scout)
 npm install                                   # only if package.json changed
 php artisan migrate                           # adds the new tables, keeps your progress
 php artisan db:seed --class=AuthLabSeeder     # the demo users and roles (safe to run again)
+php artisan db:seed --class=ListLabSeeder     # the 60 trips for levels 56–61 (safe to run again)
 ```
 
 Don't use `migrate:fresh` for an update: it wipes your progress.
@@ -149,6 +160,7 @@ app/
     DealResource.php         the JSON shape of a deal (level 17)
   Models/
     Deal.php                 now has an owner: user_id (level 51)
+    Trip.php                 the read-only list for module 7 (Scout's Searchable, a price scope)
     LevelProgress.php
     User.php                 HasRoles from spatie/laravel-permission (level 52)
   Support/
@@ -162,11 +174,12 @@ resources/
     router.js                URL → page (module 3)
     App.vue                  header + <RouterView />
     pages/                   Home.vue, LevelPage.vue, Login.vue, NotFound.vue, demo/…
-    levels/                  Level01.vue … Level55.vue, one demo per level
+    levels/                  Level01.vue … Level61.vue, one demo per level
     components/              shared pieces + demo/ child components
     components/auth/         LoginForm, DemoLogin (switch user), UserMenu (header) — module 6
     components/base/         BaseButton, BaseCard, BaseInput, BaseBadge, BaseAlert, BaseModal (module 5)
-    composables/             useDeals.js (level 18), useTheme.js (dark mode, level 33)
+    composables/             useDeals.js (level 18), useTheme.js (dark mode, level 33), useUrlState.js (list state in the URL, level 59)
+    components/lists/        TripList, PageButtons, EmptyTripsHint — module 7
     content/oldVsNew.js      the old vs new code pairs (level 44)
     stores/                  Pinia setup stores: lab, counter, deals, cart (module 4), auth + toast (module 6)
     directives/editorLink.js v-editor-link: Ctrl/middle-click on a VS Code link still works + a tip
@@ -180,6 +193,7 @@ routes/
   api.php                    JSON endpoints (public, and the auth:sanctum group)
 database/seeders/
   AuthLabSeeder.php          roles, permissions and the 3 demo users (safe to run again)
+  ListLabSeeder.php          the 60 sample trips for module 7 (safe to run again)
 tests/
   Feature/                   PHPUnit tests for every API endpoint + levels.json
   e2e/                       Playwright browser tests
@@ -203,7 +217,7 @@ tests/
 | 4 | 28–32 | Pinia + TanStack Query | ✅ built |
 | 5 | 33–44 | Tailwind CSS v4 (dark mode, @theme, @utility, components, container queries, variants, animations) + modern Vue 3.5 and old vs new | ✅ built |
 | 6 | 45–55 | Login, roles and permissions (Sanctum, policies, gates, spatie/laravel-permission, Socialite) | ✅ built |
-| 7 | 56–61 | Real-world lists (pagination, search, filter, sort in the URL) | planned |
+| 7 | 56–61 | Real-world lists (pagination, search, filter, sort in the URL) + spatie/laravel-query-builder, Scout | ✅ built |
 | 8 | 62–66 | File uploads and images | planned |
 | 9 | 67–73 | Relationships (one-to-many, many-to-many) | planned |
 | 10 | 74–82 | Queues, mail, notifications and real-time (Reverb) | planned |
@@ -226,6 +240,8 @@ The planned levels were renumbered when module 5 was added. A few small planned 
 
 **Module 6 · Login, roles and permissions:** 45 📦 Sanctum for an SPA (CSRF cookie, `statefulApi()`) · 46 Register form with 422 errors · 47 Login and logout, with a login rate limit · 48 Who am I? `GET /api/user` · 49 Protect API routes (`auth:sanctum`) and pages (router guard, redirect back) · 50 Auth store in Pinia · 51 Policies and gates · 52 📦 spatie/laravel-permission roles · 53 Show or hide buttons by permission (the server still says 403) · 54 One axios interceptor for 401 / 403 / 419 / 429 · 55 📦 Socialite "Login with GitHub / Google" (optional, needs your keys)
 
+**Module 7 · Real-world lists:** 56 Pagination: page buttons and "load more" · 57 Search with a debounce (and cancelling old requests) · 58 Filters and sorting with a whitelist · 59 Keep list state in the URL (reload, Back, share) · 60 📦 spatie/laravel-query-builder · 61 📦 Laravel Scout (database driver)
+
 ---
 
 ## Package map
@@ -243,8 +259,8 @@ Every package here is free and open source. They're all checked to work on **PHP
 | 45 ✅ | `laravel/sanctum` | composer | SPA login with cookies |
 | 52 ✅ | `spatie/laravel-permission` | composer | roles and permissions |
 | 55 ✅ | `laravel/socialite` | composer | "Login with Google/GitHub" (needs your own free OAuth app) |
-| 60 | `spatie/laravel-query-builder` | composer | filters, sorts and includes from the URL |
-| 61 | `laravel/scout` (database driver) | composer | search without an external service |
+| 60 ✅ | `spatie/laravel-query-builder` | composer | filters, sorts and includes from the URL |
+| 61 ✅ | `laravel/scout` (database driver) | composer | search without an external service |
 | 65 | `intervention/image` | composer | resize, crop and make thumbnails (uses GD, which is on in XAMPP) |
 | 66 | `spatie/laravel-medialibrary` | composer | files and images attached to models |
 | 72 | `vuedraggable` | npm | drag-and-drop to reorder |

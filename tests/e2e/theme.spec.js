@@ -2,7 +2,7 @@
 import { test, expect } from '@playwright/test';
 
 // Levels with a lot of code or wide content. Phones check EVERY built level; desktops check these to save time.
-const sample = [1, 11, 13, 14, 17, 19, 24, 30, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44];
+const sample = [1, 11, 13, 14, 17, 19, 24, 30, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 56, 58, 59, 60, 61];
 
 // Start the page with a saved theme choice, like a returning visitor
 async function useTheme(page, theme) {

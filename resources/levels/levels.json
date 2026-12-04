@@ -1932,43 +1932,263 @@
     {
       "number": 56,
       "module": 7,
+      "built": true,
       "title": "Laravel pagination: page buttons and \"load more\"",
-      "built": false
+      "goal": "Split a long list into pages with paginate(), then build two screens from the same JSON: page buttons and a \"Load more\" button.",
+      "flow": "Level56.vue → GET /api/trips?page=3&per_page=8 → TripController@index → ->paginate(8) → TripResource::collection → { data, meta, links } → TripList + PageButtons",
+      "files": [
+        {
+          "file": "routes/api.php",
+          "note": "One read-only list route for levels 56–59.",
+          "find": "Route::get('/trips', [TripController::class, 'index']);",
+          "show": 1
+        },
+        {
+          "file": "app/Http/Requests/TripIndexRequest.php",
+          "note": "page and per_page must be sensible numbers (5–50).",
+          "find": "'per_page' => ['sometimes', 'integer', 'min:5', 'max:50'],",
+          "show": 1
+        },
+        {
+          "file": "app/Http/Controllers/Api/TripController.php",
+          "note": "paginate() reads ?page= itself and adds a COUNT(*) for the total.",
+          "find": "->paginate($options['per_page'] ?? 10)",
+          "show": 2
+        },
+        {
+          "file": "app/Http/Controllers/Api/TripController.php",
+          "note": "A Resource collection of a paginator adds meta and links next to data.",
+          "find": "return TripResource::collection($trips)",
+          "show": 2
+        },
+        {
+          "file": "resources/js/levels/Level56.vue",
+          "note": "One load() for both screens: replace the rows, or append them.",
+          "find": "async function load(page = 1, append = false)",
+          "show": 5
+        },
+        {
+          "file": "resources/js/components/lists/PageButtons.vue",
+          "note": "At most 5 page numbers around the current page.",
+          "find": "const pages = computed(",
+          "show": 5
+        }
+      ],
+      "challenge": "Change Level56 to use simplePaginate() on a new route (no COUNT(*), only Prev/Next). What disappears from meta?"
     },
     {
       "number": 57,
       "module": 7,
+      "built": true,
       "title": "Search with a debounce",
-      "built": false
+      "goal": "Search as you type, but send ONE request after you stop typing — and cancel a slow old request so it can't overwrite newer results.",
+      "flow": "type → watch(search) → setTimeout 400 ms (onWatcherCleanup clears the old timer and aborts the old request) → GET /api/trips?search=bang → WHERE (title LIKE … OR city LIKE … OR airline LIKE …)",
+      "files": [
+        {
+          "file": "resources/js/levels/Level57.vue",
+          "note": "Every keystroke starts a new timer…",
+          "find": "watch(search, () => {",
+          "show": 7
+        },
+        {
+          "file": "resources/js/levels/Level57.vue",
+          "note": "…and Vue 3.5's onWatcherCleanup cancels the previous one.",
+          "find": "onWatcherCleanup(() => {",
+          "show": 4
+        },
+        {
+          "file": "resources/js/levels/Level57.vue",
+          "note": "An AbortController signal makes axios cancel the request.",
+          "find": "const { data } = await axios.get('/api/trips', { params: { search",
+          "show": 1
+        },
+        {
+          "file": "app/Http/Controllers/Api/TripController.php",
+          "note": "The ORs sit inside one where(function) group.",
+          "find": "->when($options['search'] ?? null, function ($query, $search) {",
+          "show": 7
+        }
+      ],
+      "challenge": "Make the search ignore 1-letter searches (wait until 2 letters) and show \"type at least 2 letters\"."
     },
     {
       "number": 58,
       "module": 7,
+      "built": true,
       "title": "Filters and sorting (active, price range, column)",
-      "built": false
+      "goal": "Filter by city, status and a price range, and sort by a column — with a whitelist so only allowed columns can ever be sorted.",
+      "flow": "change a filter → watch(filters, { deep: true }) → GET /api/trips?city=Dubai&active=1&max_price=…&sort=price&direction=desc → TripIndexRequest (422 on bad values) → when() per filter → orderBy",
+      "files": [
+        {
+          "file": "app/Http/Requests/TripIndexRequest.php",
+          "note": "The sort whitelist: anything else is a 422.",
+          "find": "public const SORTS = ['departs_on', 'price', 'title', 'nights'];",
+          "show": 1
+        },
+        {
+          "file": "app/Http/Requests/TripIndexRequest.php",
+          "note": "Rules for every filter.",
+          "find": "'active' => ['sometimes', 'nullable', 'boolean'],",
+          "show": 5
+        },
+        {
+          "file": "app/Http/Requests/TripIndexRequest.php",
+          "note": "A two-field check: highest price ≥ lowest price.",
+          "find": "public function after(): array",
+          "show": 13
+        },
+        {
+          "file": "app/Http/Controllers/Api/TripController.php",
+          "note": "when() adds a WHERE only for filters that were sent.",
+          "find": "->when($options['city'] ?? null,",
+          "show": 6
+        },
+        {
+          "file": "app/Models/Trip.php",
+          "note": "A local scope keeps the price-range logic in the model.",
+          "find": "public function scopePriceBetween(",
+          "show": 6
+        },
+        {
+          "file": "resources/js/levels/Level58.vue",
+          "note": "Send only filters that have a value.",
+          "find": "function params(extra = {}) {",
+          "show": 4
+        },
+        {
+          "file": "resources/js/levels/Level58.vue",
+          "note": "Deep watch → back to page 1 → load.",
+          "find": "watch(filters, () => {",
+          "show": 5
+        }
+      ],
+      "challenge": "Add a \"nights\" filter (min nights) to TripIndexRequest, TripController and the form."
     },
     {
       "number": 59,
       "module": 7,
+      "built": true,
       "title": "Keep list state in the URL",
-      "built": false
+      "goal": "Store search, filters, sort and page in the URL, so reload, Back/Forward and shared links all show the same list.",
+      "flow": "control → useUrlState() → router.replace (typing) / router.push (pages) → URL changes → watch(() => route.query, { immediate: true }) → GET /api/trips?… → list",
+      "files": [
+        {
+          "file": "resources/js/composables/useUrlState.js",
+          "note": "One computed with get + set per option, so v-model works on it.",
+          "find": "state[key] = computed({",
+          "show": 7
+        },
+        {
+          "file": "resources/js/composables/useUrlState.js",
+          "note": "Clean URLs: defaults and empty values are left out.",
+          "find": "// Leave defaults and empty values out of the URL",
+          "show": 4
+        },
+        {
+          "file": "resources/js/composables/useUrlState.js",
+          "note": "push for pages (Back works), replace for typing.",
+          "find": "const method = key === 'page' ? 'push' : 'replace';",
+          "show": 2
+        },
+        {
+          "file": "resources/js/levels/Level59.vue",
+          "note": "The only place that loads: when the URL changes.",
+          "find": "() => route.query,",
+          "show": 4
+        },
+        {
+          "file": "resources/js/levels/Level59.vue",
+          "note": "A separate ref for the text box, debounced into the URL.",
+          "find": "const typed = ref(search.value);",
+          "show": 6
+        }
+      ],
+      "challenge": "Add the city filter to Level59 using useUrlState — the composable needs no change."
     },
     {
       "number": 60,
       "module": 7,
+      "built": true,
       "title": "Package: spatie/laravel-query-builder — filters and sorts from the URL",
-      "built": false,
+      "goal": "Let the package read filter[…] and sort from the URL. You list what's allowed; everything else is refused with 400.",
+      "flow": "Level60.vue builds ?filter[city]=Dubai&sort=-price → /api/qb/trips → QueryBuilder::for(Trip::class) → allowedFilters / allowedSorts → paginate() → JSON (or 400)",
+      "files": [
+        {
+          "file": "routes/api.php",
+          "note": "Its own route, so you can compare it with /api/trips.",
+          "find": "Route::get('/qb/trips', [QueryBuilderTripController::class, 'index']);",
+          "show": 1
+        },
+        {
+          "file": "app/Http/Controllers/Api/QueryBuilderTripController.php",
+          "note": "partial = LIKE, exact = equals, callback = your own rule.",
+          "find": "->allowedFilters([",
+          "show": 7
+        },
+        {
+          "file": "app/Http/Controllers/Api/QueryBuilderTripController.php",
+          "note": "Sorts: sort=price or sort=-price.",
+          "find": "->allowedSorts(['price', 'departs_on', 'title', 'nights'])",
+          "show": 4
+        },
+        {
+          "file": "resources/js/levels/Level60.vue",
+          "note": "Vue builds the package's URL format.",
+          "find": "const query = computed(() => {",
+          "show": 9
+        }
+      ],
+      "challenge": "Add AllowedFilter::scope('price_between') using the Trip model's scopePriceBetween, and send filter[price_between]=10000,30000.",
       "package": {
-        "name": "spatie/laravel-query-builder"
+        "name": "spatie/laravel-query-builder",
+        "side": "composer",
+        "install": "composer require spatie/laravel-query-builder"
       }
     },
     {
       "number": 61,
       "module": 7,
+      "built": true,
       "title": "Package: Laravel Scout (database driver) — full-text search",
-      "built": false,
+      "goal": "Search with Trip::search('emir') using Scout's database driver: no search server, and the same code works later with Meilisearch or Algolia.",
+      "flow": "type → refDebounced (VueUse) → GET /api/scout/trips?q=emir → Trip::search() → database engine: LIKE on the toSearchableArray() columns → paginate() → JSON",
+      "files": [
+        {
+          "file": "config/scout.php",
+          "note": "The lab's default driver is \"database\".",
+          "find": "'driver' => env('SCOUT_DRIVER', 'database'),",
+          "show": 1
+        },
+        {
+          "file": "app/Models/Trip.php",
+          "note": "The Searchable trait adds Trip::search().",
+          "find": "use Searchable;",
+          "show": 1
+        },
+        {
+          "file": "app/Models/Trip.php",
+          "note": "Which columns are searched.",
+          "find": "public function toSearchableArray(): array",
+          "show": 8
+        },
+        {
+          "file": "app/Http/Controllers/Api/ScoutTripController.php",
+          "note": "search() + a normal where() + paginate().",
+          "find": "$trips = Trip::search($validated['q'] ?? '')",
+          "show": 5
+        },
+        {
+          "file": "resources/js/levels/Level61.vue",
+          "note": "A debounced copy of q in one line.",
+          "find": "const slowQ = refDebounced(q, 400);",
+          "show": 1
+        }
+      ],
+      "challenge": "On MySQL, add a full-text index on title and put #[SearchUsingFullText(['title'])] on toSearchableArray(). What changes in the SQL (see Debugbar)?",
       "package": {
-        "name": "laravel/scout"
+        "name": "laravel/scout",
+        "side": "composer",
+        "install": "composer require laravel/scout"
       }
     },
     {
