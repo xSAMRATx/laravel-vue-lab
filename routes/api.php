@@ -10,15 +10,20 @@ use App\Http\Controllers\Api\ActivityController;
 use App\Http\Controllers\Api\AirlineController;
 use App\Http\Controllers\Api\Auth\AuthController;
 use App\Http\Controllers\Api\AuthLabStatusController;
+use App\Http\Controllers\Api\BroadcastLabController;
 use App\Http\Controllers\Api\DealController;
 use App\Http\Controllers\Api\DealMediaController;
 use App\Http\Controllers\Api\DealOrderController;
 use App\Http\Controllers\Api\DealTagController;
+use App\Http\Controllers\Api\EventLabController;
 use App\Http\Controllers\Api\LabStatsController;
 use App\Http\Controllers\Api\LevelController;
+use App\Http\Controllers\Api\MailLabController;
+use App\Http\Controllers\Api\NotificationLabController;
 use App\Http\Controllers\Api\OwnedDealController;
 use App\Http\Controllers\Api\ProgressController;
 use App\Http\Controllers\Api\QueryBuilderTripController;
+use App\Http\Controllers\Api\QueueLabController;
 use App\Http\Controllers\Api\RoleController;
 use App\Http\Controllers\Api\ScoutTripController;
 use App\Http\Controllers\Api\TripController;
@@ -63,6 +68,21 @@ Route::get('/deal-order', [DealOrderController::class, 'index']);               
 Route::put('/deal-order', [DealOrderController::class, 'update']);               // level 72: save the new order
 Route::get('/activities', [ActivityController::class, 'index']);                 // level 73: who changed what
 
+// ---------- Module 10: queues, mail, notifications, events, real-time ----------
+// Open like levels 1-44 where the demo is harmless on your own PC; reading your
+// notifications still needs login (they belong to a user).
+Route::post('/queue/report', [QueueLabController::class, 'store'])->middleware('throttle:30,1'); // level 74: dispatch
+Route::get('/queue/runs', [QueueLabController::class, 'index']);                                  // level 75: status board
+Route::get('/queue/runs/{jobRun}', [QueueLabController::class, 'show'])->whereNumber('jobRun');
+Route::get('/mail/status', [MailLabController::class, 'status']);                                 // level 76
+Route::post('/mail/demo', [MailLabController::class, 'store'])->middleware('throttle:10,1');      // level 76: queued mail
+Route::post('/notifications/demo', [NotificationLabController::class, 'demo'])->middleware('throttle:30,1'); // level 77
+Route::post('/event-lab/deal', [EventLabController::class, 'store'])->middleware('throttle:30,1');            // level 79
+Route::get('/event-lab/handled', [EventLabController::class, 'handled']);
+Route::get('/broadcast-lab/status', [BroadcastLabController::class, 'status']);                   // levels 80-82
+Route::get('/broadcast-lab/messages', [BroadcastLabController::class, 'messages']);               // polling fallback
+Route::post('/broadcast-lab/message', [BroadcastLabController::class, 'store'])->middleware('throttle:60,1');
+
 // ---------- Module 6: login, roles and permissions ----------
 
 // What is set up on this PC (demo users? Socialite keys?) — the auth levels read this.
@@ -84,6 +104,11 @@ Route::middleware('auth:sanctum')->group(function () {
         ->except('show');
 
     Route::get('/lab-stats', LabStatsController::class);          // level 51: a gate
+
+    // Levels 77-78: my notifications and the bell (mark one / mark all read).
+    Route::get('/notifications', [NotificationLabController::class, 'index']);
+    Route::post('/notifications/read-all', [NotificationLabController::class, 'readAll']);
+    Route::post('/notifications/{id}/read', [NotificationLabController::class, 'read']);
 
     // level 52: a whole route protected by a spatie permission → 403 for everyone without it
     Route::get('/users', [RoleController::class, 'users'])->middleware('permission:users.view');

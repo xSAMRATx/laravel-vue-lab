@@ -2676,62 +2676,315 @@
     {
       "number": 74,
       "module": 10,
+      "built": true,
       "title": "Your first queued job and the queue worker (database driver)",
-      "built": false
+      "goal": "Move slow work out of the request: dispatch() writes a row in the jobs table and answers 202 at once, a worker process (php artisan queue:work) runs the job later. No worker = the job simply waits.",
+      "flow": "POST /api/queue/report → pending JobRun + GenerateDealReport::dispatch() → jobs table row → queue:work runs handle() → status done",
+      "files": [
+        {
+          "file": "app/Jobs/GenerateDealReport.php",
+          "note": "ShouldQueue is the whole trick: queued instead of run inline.",
+          "find": "class GenerateDealReport implements ShouldQueue",
+          "show": 1
+        },
+        {
+          "file": "app/Http/Controllers/Api/QueueLabController.php",
+          "note": "Dispatch and answer 202 Accepted - queued, not done.",
+          "find": "GenerateDealReport::dispatch($run->id); // level 74: hand the work to the queue",
+          "show": 1
+        },
+        {
+          "file": "resources/js/levels/Level74.vue",
+          "note": "Waiting job? The page names the worker command to run.",
+          "find": "data-test=\"queue-worker-hint\"",
+          "show": 2
+        }
+      ],
+      "challenge": "Stop the worker, dispatch three reports, then start php artisan queue:work. In what order do they run - and where were they while waiting? (Look at the jobs table.)"
     },
     {
       "number": 75,
       "module": 10,
+      "built": true,
       "title": "Job status in Vue",
-      "built": false
+      "goal": "Show background progress in Vue: the job updates its job_runs row (pending, processing + progress, done/failed) and the page polls the status board.",
+      "flow": "job updates job_runs.progress step by step → GET /api/queue/runs polled every 1.5s → progress bars and status badges",
+      "files": [
+        {
+          "file": "app/Jobs/GenerateDealReport.php",
+          "note": "Each step writes progress the page can draw.",
+          "find": "$run->update(['progress' => $progress]);",
+          "show": 1
+        },
+        {
+          "file": "app/Models/JobRun.php",
+          "note": "The tiny status-board model behind the polling.",
+          "find": "class JobRun extends Model",
+          "show": 1
+        },
+        {
+          "file": "resources/js/levels/Level75.vue",
+          "note": "Polling loop + progress bar (bound width is data, not design).",
+          "find": "data-test=\"status-bar\"",
+          "show": 2
+        }
+      ],
+      "challenge": "Make the job fail on purpose (throw in handle()) and watch the board. What lands in failed_jobs, and what does php artisan queue:retry all do?"
     },
     {
       "number": 76,
       "module": 10,
+      "built": true,
       "title": "Send a mail (Mailable) and queue it",
-      "built": false
+      "goal": "Send email the Laravel way: a Mailable class + Markdown Blade view, queued so the user never waits. Locally the log mailer writes the mail to storage/logs - no real SMTP needed.",
+      "flow": "POST /api/mail/demo → Mail::to()->queue(new DealReportMail) → worker sends it → storage/logs/laravel.log (MAIL_MAILER=log)",
+      "files": [
+        {
+          "file": "app/Mail/DealReportMail.php",
+          "note": "Mailable + ShouldQueue: sending becomes a queued job.",
+          "find": "class DealReportMail extends Mailable implements ShouldQueue",
+          "show": 1
+        },
+        {
+          "file": "app/Http/Controllers/Api/MailLabController.php",
+          "note": "Queue the mail and answer at once.",
+          "find": "Mail::to($validated['email'])->queue(new DealReportMail($deal->title, $deal->price));",
+          "show": 1
+        },
+        {
+          "file": "resources/views/emails/deal-report.blade.php",
+          "note": "Markdown mail body with the Mailable's public properties.",
+          "find": "The cheapest lab deal right now is",
+          "show": 2
+        },
+        {
+          "file": "resources/js/levels/Level76.vue",
+          "note": "Send form + where the mail lands locally.",
+          "find": "data-test=\"mail-result\"",
+          "show": 2
+        }
+      ],
+      "challenge": "Install Mailpit, point MAIL_MAILER=smtp at 127.0.0.1:1025, and read the same mail in a real inbox UI. What else changes? (Nothing in code.)"
     },
     {
       "number": 77,
       "module": 10,
+      "built": true,
       "title": "Database notifications",
-      "built": false
+      "goal": "Database notifications: $user->notify() stores one row per user in the notifications table (read_at = null means unread), ready for a bell, a list, or later a mail channel too.",
+      "flow": "POST /api/notifications/demo → notify(new DealPriceAlert) → notifications row for you (or admin@lab.test as guest)",
+      "files": [
+        {
+          "file": "app/Notifications/DealPriceAlert.php",
+          "note": "via() picks channels; toArray() is what the bell shows.",
+          "find": "return ['database'];",
+          "show": 1
+        },
+        {
+          "file": "app/Http/Controllers/Api/NotificationLabController.php",
+          "note": "Target: you when logged in, otherwise the seeded admin.",
+          "find": "$target->notify(new DealPriceAlert($deal->title, $deal->price)); // level 77",
+          "show": 1
+        },
+        {
+          "file": "database/migrations/2026_12_14_150001_create_notifications_table.php",
+          "note": "The published notifications table, committed so migrate is enough.",
+          "find": "Schema::create('notifications', function (Blueprint $table) {",
+          "show": 2
+        },
+        {
+          "file": "resources/js/levels/Level77.vue",
+          "note": "One click = one notify() = one row.",
+          "find": "data-test=\"notify-send\"",
+          "show": 2
+        }
+      ],
+      "challenge": "Add 'mail' to via() and a toMail() method. Now one notify() writes the row AND queues an email - check both places."
     },
     {
       "number": 78,
       "module": 10,
+      "built": true,
       "title": "Notification bell in Vue",
-      "built": false
+      "goal": "The notification bell: unread badge, dropdown list, click to mark read, mark all read - refreshed by polling, with a friendly logged-out state.",
+      "flow": "GET /api/notifications every 5s → badge + list → POST /api/notifications/{id}/read or read-all",
+      "files": [
+        {
+          "file": "resources/js/components/NotificationBell.vue",
+          "note": "Polling bell: badge, list, mark read / all.",
+          "find": "timer = setInterval(load, 5000); // polling refresh: new alerts appear on their own",
+          "show": 1
+        },
+        {
+          "file": "app/Http/Controllers/Api/NotificationLabController.php",
+          "note": "Mark one of MY notifications read - foreign ids 404.",
+          "find": "$notification = $request->user()->notifications()->whereKey($id)->firstOrFail();",
+          "show": 1
+        },
+        {
+          "file": "resources/js/levels/Level78.vue",
+          "note": "Send yourself one and watch the badge appear.",
+          "find": "data-test=\"bell-send\"",
+          "show": 2
+        }
+      ],
+      "challenge": "Polling every 5s is fine here - when would it hurt? (Think: 10,000 users.) Level 81's WebSockets are the push answer."
     },
     {
       "number": 79,
       "module": 10,
+      "built": true,
       "title": "Events and listeners",
-      "built": false
+      "goal": "Events and listeners decouple 'it happened' from 'react to it': the controller fires DealCreated and stops caring; discovered listeners log, record activity and notify.",
+      "flow": "POST /api/event-lab/deal → DealCreated::dispatch($deal) → LogDealCreated (auto-discovered) → log + activity row + admin notification",
+      "files": [
+        {
+          "file": "app/Events/DealCreated.php",
+          "note": "The event: a plain announcement with the deal attached.",
+          "find": "class DealCreated",
+          "show": 1
+        },
+        {
+          "file": "app/Listeners/LogDealCreated.php",
+          "note": "Found automatically by type-hint - no registration list.",
+          "find": "public function handle(DealCreated $event): void",
+          "show": 1
+        },
+        {
+          "file": "app/Http/Controllers/Api/EventLabController.php",
+          "note": "The controller fires and forgets - no log/notify code here.",
+          "find": "DealCreated::dispatch($deal); // level 79: announce it; listeners react",
+          "show": 1
+        },
+        {
+          "file": "resources/js/levels/Level79.vue",
+          "note": "Create a deal, see the listener's effects listed.",
+          "find": "data-test=\"event-result\"",
+          "show": 2
+        }
+      ],
+      "challenge": "Add a second listener that queues a DealReportMail to admin@lab.test on DealCreated. Notice: zero controller changes. Should it implement ShouldQueue? Why?"
     },
     {
       "number": 80,
       "module": 10,
+      "built": true,
       "title": "Package: Laravel Reverb — your own WebSocket server",
-      "built": false,
+      "goal": "Laravel Reverb is your own WebSocket server (free, no Pusher account): a long-running PHP process that pushes broadcast events to subscribed browsers. Optional here - without it, polling still delivers.",
+      "flow": "php artisan reverb:start (own terminal) → Laravel broadcasts → Reverb ws://localhost:8080 → browsers; status endpoint reports the setup honestly",
+      "files": [
+        {
+          "file": "config/reverb.php",
+          "note": "Published server config, committed so pull needs no install command.",
+          "find": "Start the server in its own terminal: php artisan reverb:start",
+          "show": 1
+        },
+        {
+          "file": "config/broadcasting.php",
+          "note": "BROADCAST_CONNECTION=reverb routes events to your server.",
+          "find": "'driver' => 'reverb',",
+          "show": 1
+        },
+        {
+          "file": "app/Http/Controllers/Api/BroadcastLabController.php",
+          "note": "Status + graceful failure when Reverb is off.",
+          "find": "'reverb_configured' => filled($reverb['key'] ?? null)",
+          "show": 2
+        },
+        {
+          "file": "resources/js/levels/Level80.vue",
+          "note": "Setup steps, live status, connection badge.",
+          "find": "data-test=\"reverb-status\"",
+          "show": 2
+        }
+      ],
+      "challenge": "Set BROADCAST_CONNECTION=log, send a message, and find the broadcast event inside storage/logs/laravel.log. What exactly would Reverb have pushed?",
       "package": {
-        "name": "laravel/reverb"
+        "name": "laravel/reverb",
+        "side": "composer",
+        "install": "composer require laravel/reverb && php artisan reverb:install"
       }
     },
     {
       "number": 81,
       "module": 10,
+      "built": true,
       "title": "Package: Laravel Echo in Vue — live updates",
-      "built": false,
+      "goal": "Laravel Echo is the browser half of broadcasting: subscribe to a public channel and .listen() for pushed events - instant updates with no polling (pusher-js underneath, Reverb speaks its protocol).",
+      "flow": "Echo.channel('lab-messages').listen('.lab.message') → POST broadcasts LabMessage → Reverb pushes → every open tab appends it",
+      "files": [
+        {
+          "file": "resources/js/lib/echo.js",
+          "note": "One Echo client: reverb driver, VITE_REVERB_* values, auth authorizer.",
+          "find": "broadcaster: 'reverb',",
+          "show": 1
+        },
+        {
+          "file": "resources/js/components/RealtimeLab.vue",
+          "note": "Subscribe + listen; polling fallback de-duplicated by id.",
+          "find": "echo.channel('lab-messages').listen('.lab.message', add); // level 81",
+          "show": 1
+        },
+        {
+          "file": "app/Events/LabMessage.php",
+          "note": "ShouldBroadcastNow + channel + payload shape.",
+          "find": "class LabMessage implements ShouldBroadcastNow",
+          "show": 1
+        },
+        {
+          "file": "resources/js/levels/Level81.vue",
+          "note": "Public channel demo - open two tabs and compare.",
+          "find": "<RealtimeLab scope=\"public\" prefix=\"echo\" />",
+          "show": 1
+        }
+      ],
+      "challenge": "Stop Reverb and send again: same list, up to 3s slower. Which parts of a real app (chat? prices? notifications?) truly need push, and which are fine polling?",
       "package": {
-        "name": "laravel-echo + pusher-js"
+        "name": "laravel-echo + pusher-js",
+        "side": "npm",
+        "install": "npm install laravel-echo pusher-js"
       }
     },
     {
       "number": 82,
       "module": 10,
+      "built": true,
       "title": "Private and presence channels: auth and who is online",
-      "built": false
+      "goal": "Private channels only let the owner subscribe (routes/channels.php callback signs or 403s via /broadcasting/auth); presence channels also share who is online.",
+      "flow": "Echo.private('lab.user.{id}') / Echo.join('lab.presence') → POST /broadcasting/auth → channel callback decides → subscribed (presence: member list)",
+      "files": [
+        {
+          "file": "routes/channels.php",
+          "note": "Private: channel id must be your user id.",
+          "find": "return $user->id === $id;",
+          "show": 1
+        },
+        {
+          "file": "routes/channels.php",
+          "note": "Presence: returning who you are builds the online list.",
+          "find": "return ['id' => $user->id, 'name' => $user->name];",
+          "show": 1
+        },
+        {
+          "file": "bootstrap/app.php",
+          "note": "channels: registers routes/channels.php + /broadcasting/auth.",
+          "find": "channels: __DIR__.'/../routes/channels.php', // level 82: private/presence channel auth",
+          "show": 1
+        },
+        {
+          "file": "resources/js/components/RealtimeLab.vue",
+          "note": "Presence here/joining/leaving keep the member list live.",
+          "find": ".here((users) => (members.value = users))",
+          "show": 2
+        },
+        {
+          "file": "resources/js/levels/Level82.vue",
+          "note": "Private vs presence tabs with demo login.",
+          "find": "data-test=\"channel-presence-tab\"",
+          "show": 2
+        }
+      ],
+      "challenge": "Log in as editor and try to subscribe to admin's private channel from the browser console. What does /broadcasting/auth answer, and which line refused you?"
     },
     {
       "number": 83,

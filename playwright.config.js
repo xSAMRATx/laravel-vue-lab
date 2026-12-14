@@ -17,6 +17,11 @@ const env = {
     ELEMENT_FLOW_ENABLED: 'false',
     DEBUGBAR_ENABLED: 'false',
     TELESCOPE_ENABLED: 'false',
+    // Module 10: deterministic async behaviour with no worker/Reverb running -
+    // jobs wait in the database queue, mail goes to the log, broadcasts to the log.
+    QUEUE_CONNECTION: 'database',
+    MAIL_MAILER: 'log',
+    BROADCAST_CONNECTION: 'log',
 };
 
 export default defineConfig({
