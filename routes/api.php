@@ -9,6 +9,7 @@
 use App\Http\Controllers\Api\Auth\AuthController;
 use App\Http\Controllers\Api\AuthLabStatusController;
 use App\Http\Controllers\Api\DealController;
+use App\Http\Controllers\Api\DealMediaController;
 use App\Http\Controllers\Api\LabStatsController;
 use App\Http\Controllers\Api\LevelController;
 use App\Http\Controllers\Api\OwnedDealController;
@@ -17,6 +18,7 @@ use App\Http\Controllers\Api\QueryBuilderTripController;
 use App\Http\Controllers\Api\RoleController;
 use App\Http\Controllers\Api\ScoutTripController;
 use App\Http\Controllers\Api\TripController;
+use App\Http\Controllers\Api\UploadController;
 use Illuminate\Support\Facades\Route;
 
 // The level list for the Home page and every level page.
@@ -36,6 +38,16 @@ Route::apiResource('deals', DealController::class);
 Route::get('/trips', [TripController::class, 'index']);                   // levels 56–59: page, search, filters, sort
 Route::get('/qb/trips', [QueryBuilderTripController::class, 'index']);    // level 60: spatie/laravel-query-builder
 Route::get('/scout/trips', [ScoutTripController::class, 'index']);        // level 61: Laravel Scout (database driver)
+
+// ---------- Module 8: file uploads and images (open like levels 1–44, throttled) ----------
+// Files land on the "public" disk; run `php artisan storage:link` once so their URLs open.
+Route::post('/uploads', [UploadController::class, 'store'])->middleware('throttle:30,1');              // level 62 (+ 63 preview)
+Route::post('/uploads/validated', [UploadController::class, 'storeValidated'])->middleware('throttle:30,1'); // level 64: FormRequest rules
+Route::post('/uploads/thumbnail', [UploadController::class, 'storeThumbnail'])->middleware('throttle:30,1'); // level 65: Intervention Image
+Route::delete('/uploads', [UploadController::class, 'destroy']);                                       // cleanup for levels 62–65
+Route::get('/deals/{deal}/media', [DealMediaController::class, 'index']);                              // level 66: medialibrary
+Route::post('/deals/{deal}/media', [DealMediaController::class, 'store'])->middleware('throttle:30,1');
+Route::delete('/deals/{deal}/media/{media}', [DealMediaController::class, 'destroy'])->whereNumber('media');
 
 // ---------- Module 6: login, roles and permissions ----------
 
