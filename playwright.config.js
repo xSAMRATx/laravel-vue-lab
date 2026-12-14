@@ -12,6 +12,7 @@ const e2eDb = path.resolve('database/e2e.sqlite');
 // so `npm run test:e2e` works the same in Git Bash, Windows cmd, PowerShell and Linux.
 const env = {
     APP_ENV: 'testing',
+    APP_URL: 'http://127.0.0.1:8123', // so uploaded-file URLs (module 8) point at the test server
     DB_DATABASE: e2eDb,
     ELEMENT_FLOW_ENABLED: 'false',
     DEBUGBAR_ENABLED: 'false',

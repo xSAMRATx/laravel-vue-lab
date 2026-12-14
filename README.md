@@ -7,12 +7,12 @@ Learn **Vue 3 inside a Laravel project**, the setup where Vue lives in `resource
 - Every level has a **live demo** and a **"How this works"** box. The box lists the files the level runs through, in order, with real `file:line` links: a normal **click** opens that exact line in VS Code. (Ctrl+click is only for `file:line` text in the VS Code terminal; in the browser it just opens a background tab. Firefox may ask "Open Visual Studio Code?" the first time. If you Ctrl+click or middle-click anyway, the lab opens the link for you and shows a one-time tip.) You also get the demo's full source and a small **"Try it"** challenge.
 - **Mark done** saves your progress in the database. The bar at the top has one cell per level.
 
-**Levels 1–61 are built** (modules 1–7, including 11 package levels). The rest are planned below and show as "soon" in the app.
+**Levels 1–66 are built** (modules 1–8, including 13 package levels). The rest are planned below and show as "soon" in the app.
 
 - **Light / Dark / System** switch in the header (saved in your browser, no white flash on reload). The whole lab is styled with a small Tailwind v4 design system; see [Design system](#design-system-tailwind-v4) below.
 - **Old Vue vs new Vue:** [docs/VUE-OLD-VS-NEW.md](docs/VUE-OLD-VS-NEW.md) compares the Options API, Vuex and Vue 2 / Nuxt 2 with today's `<script setup>`, Pinia and Vite, using the same example both ways. Level 44 shows it live.
 
-Stack: Laravel 12 (PHP 8.2+), SQLite, Sanctum (SPA cookie login), spatie/laravel-permission, Vue 3.5 with `<script setup>`, Vue Router 5, Pinia 4 (setup stores), axios, Tailwind CSS 4.3 and Vite 8. No starter kit, no Inertia.
+Stack: Laravel 12 (PHP 8.2+), SQLite, Sanctum (SPA cookie login), spatie/laravel-permission, Intervention Image, spatie/laravel-medialibrary, Vue 3.5 with `<script setup>`, Vue Router 5, Pinia 4 (setup stores), axios, Tailwind CSS 4.3 and Vite 8. No starter kit, no Inertia.
 
 ---
 
@@ -31,6 +31,7 @@ cp .env.example .env
 php artisan key:generate
 touch database/database.sqlite
 php artisan migrate --seed
+php artisan storage:link
 npm install
 ```
 
@@ -45,6 +46,7 @@ cp .env.example .env
 php artisan key:generate
 touch database/database.sqlite
 php artisan migrate --seed
+php artisan storage:link
 npm install
 ```
 
@@ -89,15 +91,27 @@ php artisan db:seed --class=ListLabSeeder
 
 Level 61 uses Laravel Scout's **database** driver: no search server and no `.env` change (the lab's `config/scout.php` defaults to it).
 
+### Upload levels (module 8): storage link
+
+Levels 62–66 store files on the **public** disk (`storage/app/public`). Their URLs only open after the symlink exists, and `APP_URL` in `.env` must match the address you open the lab at:
+
+```bash
+php artisan storage:link   # once: public/storage → storage/app/public
+# .env should say:  APP_URL=http://localhost:8000
+```
+
+Uploads are open to guests like levels 1–44 (it's your own PC), but size-limited and throttled, and each demo can delete what it uploaded. Level 66 photos stay attached to their deal until you delete them in the demo.
+
 **Why progress stays open:** "Mark done" (`/api/progress`) and levels 1–44 work without logging in, so nothing earlier breaks. Progress is one shared list for the whole lab (it's your own PC), not per user.
 
 ### Updating an older copy
 
 ```bash
 git pull
-composer install                              # new packages (Sanctum, spatie/laravel-permission, Socialite, query-builder, Scout)
+composer install                              # new packages (…, Scout, Intervention Image, medialibrary)
 npm install                                   # only if package.json changed
-php artisan migrate                           # adds the new tables, keeps your progress
+php artisan migrate                           # adds the new tables (incl. medialibrary's media), keeps your progress
+php artisan storage:link                      # once, for the module 8 upload URLs (also set APP_URL=http://localhost:8000 in .env)
 php artisan db:seed --class=AuthLabSeeder     # the demo users and roles (safe to run again)
 php artisan db:seed --class=ListLabSeeder     # the 60 trips for levels 56–61 (safe to run again)
 ```
@@ -145,6 +159,8 @@ app/
     Auth/AuthController.php  register, login, logout, GET /api/user (module 6)
     OwnedDealController.php  deals with an owner + policy checks (levels 51–53)
     RoleController.php       roles table + user list (level 52)
+    UploadController.php     file uploads + thumbnails (levels 62–65)
+    DealMediaController.php  photos attached to a deal (level 66)
   Http/Controllers/Auth/
     SocialController.php     Login with GitHub / Google (level 55)
     LevelController.php      GET /api/levels: the level list
@@ -154,12 +170,13 @@ app/
     UpdateDealRequest.php
     RegisterRequest.php      sign-up rules (level 46)
     LoginRequest.php         login + rate limit (level 47)
+    UploadImageRequest.php   image type/size rules → 422 (level 64)
   Policies/
     DealPolicy.php           who may edit / delete a deal (level 51)
   Http/Resources/
     DealResource.php         the JSON shape of a deal (level 17)
   Models/
-    Deal.php                 now has an owner: user_id (level 51)
+    Deal.php                 owner user_id (level 51) + medialibrary photos/thumbs (level 66)
     Trip.php                 the read-only list for module 7 (Scout's Searchable, a price scope)
     LevelProgress.php
     User.php                 HasRoles from spatie/laravel-permission (level 52)
@@ -174,7 +191,7 @@ resources/
     router.js                URL → page (module 3)
     App.vue                  header + <RouterView />
     pages/                   Home.vue, LevelPage.vue, Login.vue, NotFound.vue, demo/…
-    levels/                  Level01.vue … Level61.vue, one demo per level
+    levels/                  Level01.vue … Level66.vue, one demo per level
     components/              shared pieces + demo/ child components
     components/auth/         LoginForm, DemoLogin (switch user), UserMenu (header) — module 6
     components/base/         BaseButton, BaseCard, BaseInput, BaseBadge, BaseAlert, BaseModal (module 5)
@@ -184,6 +201,7 @@ resources/
     stores/                  Pinia setup stores: lab, counter, deals, cart (module 4), auth + toast (module 6)
     directives/editorLink.js v-editor-link: Ctrl/middle-click on a VS Code link still works + a tip
     lib/httpErrors.js        the axios interceptor for 401 / 403 / 419 / 429 (level 54)
+    lib/fileSize.js          812 B / 48.2 KB / 1.4 MB for the upload levels
     types/vue-router.d.ts    typed route meta (editor help only)
   css/app.css                ⭐ the Tailwind v4 design system (tokens, dark mode, utilities, components)
 docs/
@@ -218,7 +236,7 @@ tests/
 | 5 | 33–44 | Tailwind CSS v4 (dark mode, @theme, @utility, components, container queries, variants, animations) + modern Vue 3.5 and old vs new | ✅ built |
 | 6 | 45–55 | Login, roles and permissions (Sanctum, policies, gates, spatie/laravel-permission, Socialite) | ✅ built |
 | 7 | 56–61 | Real-world lists (pagination, search, filter, sort in the URL) + spatie/laravel-query-builder, Scout | ✅ built |
-| 8 | 62–66 | File uploads and images | planned |
+| 8 | 62–66 | File uploads and images (FormData, preview, validation) + Intervention Image, medialibrary | ✅ built |
 | 9 | 67–73 | Relationships (one-to-many, many-to-many) | planned |
 | 10 | 74–82 | Queues, mail, notifications and real-time (Reverb) | planned |
 | 11 | 83–91 | Cache, scheduler, exports and UI extras | planned |
@@ -242,6 +260,8 @@ The planned levels were renumbered when module 5 was added. A few small planned 
 
 **Module 7 · Real-world lists:** 56 Pagination: page buttons and "load more" · 57 Search with a debounce (and cancelling old requests) · 58 Filters and sorting with a whitelist · 59 Keep list state in the URL (reload, Back, share) · 60 📦 spatie/laravel-query-builder · 61 📦 Laravel Scout (database driver)
 
+**Module 8 · File uploads and images:** 62 Upload a file with FormData and a progress bar · 63 Image preview before upload · 64 Validate type and size (both sides) · 65 📦 Intervention Image — resize and thumbnails · 66 📦 spatie/laravel-medialibrary — files attached to models
+
 ---
 
 ## Package map
@@ -261,8 +281,8 @@ Every package here is free and open source. They're all checked to work on **PHP
 | 55 ✅ | `laravel/socialite` | composer | "Login with Google/GitHub" (needs your own free OAuth app) |
 | 60 ✅ | `spatie/laravel-query-builder` | composer | filters, sorts and includes from the URL |
 | 61 ✅ | `laravel/scout` (database driver) | composer | search without an external service |
-| 65 | `intervention/image` | composer | resize, crop and make thumbnails (uses GD, which is on in XAMPP) |
-| 66 | `spatie/laravel-medialibrary` | composer | files and images attached to models |
+| 65 ✅ | `intervention/image` | composer | resize, crop and make thumbnails (uses GD, which is on in XAMPP) |
+| 66 ✅ | `spatie/laravel-medialibrary` | composer | files and images attached to models |
 | 72 | `vuedraggable` | npm | drag-and-drop to reorder |
 | 73 | `spatie/laravel-activitylog` | composer | who changed what, and when |
 | 80 | `laravel/reverb` | composer | your own WebSocket server (runs on Windows; Linux is smoother) |

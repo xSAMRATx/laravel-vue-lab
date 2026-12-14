@@ -2194,37 +2194,216 @@
     {
       "number": 62,
       "module": 8,
+      "built": true,
       "title": "Upload a file with FormData and a progress bar",
-      "built": false
+      "goal": "Send a file from Vue to Laravel: FormData carries it, axios reports progress, and Laravel stores it on the public disk and answers with its URL.",
+      "flow": "pick file → FormData.append('file', file) → axios.post('/api/uploads', form, { onUploadProgress }) → UploadController@store → $file->store('uploads', 'public') → JSON { path, url, size }",
+      "files": [
+        {
+          "file": "resources/js/levels/Level62.vue",
+          "note": "File inputs don't do v-model: read files[0] from the change event.",
+          "find": "file.value = event.target.files[0] ?? null;",
+          "show": 5
+        },
+        {
+          "file": "resources/js/levels/Level62.vue",
+          "note": "FormData is the box; the key must match Laravel's $request->file('file').",
+          "find": "form.append('file', file.value);",
+          "show": 2
+        },
+        {
+          "file": "resources/js/levels/Level62.vue",
+          "note": "onUploadProgress: loaded / total, while the bytes go up.",
+          "find": "onUploadProgress: (event) => {",
+          "show": 3
+        },
+        {
+          "file": "routes/api.php",
+          "note": "The upload routes (throttled, open like levels 1–44).",
+          "find": "Route::post('/uploads', [UploadController::class, 'store'])",
+          "show": 1
+        },
+        {
+          "file": "app/Http/Controllers/Api/UploadController.php",
+          "note": "store() saves under a random name on the public disk.",
+          "find": "$path = $file->store('uploads', 'public');",
+          "show": 3
+        },
+        {
+          "file": "app/Http/Controllers/Api/UploadController.php",
+          "note": "Cleanup: only paths inside uploads/ may be deleted.",
+          "find": "abort_unless(str_starts_with($path, 'uploads/')",
+          "show": 3
+        }
+      ],
+      "challenge": "Add a second field to the FormData (a caption) and show it in Laravel's answer. What changes in the request in your browser's Network tab?"
     },
     {
       "number": 63,
       "module": 8,
+      "built": true,
       "title": "Image preview before upload",
-      "built": false
+      "goal": "Show the picked image instantly, before anything is uploaded, with URL.createObjectURL() — and free it again with revokeObjectURL().",
+      "flow": "pick image → URL.createObjectURL(file) → <img :src=\"preview\"> (local blob: URL, no server) → Upload → FormData POST /api/uploads → Laravel's real URL",
+      "files": [
+        {
+          "file": "resources/js/levels/Level63.vue",
+          "note": "The preview: a temporary local URL for the file in memory.",
+          "find": "if (picked) preview.value = URL.createObjectURL(picked);",
+          "show": 1
+        },
+        {
+          "file": "resources/js/levels/Level63.vue",
+          "note": "Free the old preview, or every pick leaks memory.",
+          "find": "if (preview.value) URL.revokeObjectURL(preview.value);",
+          "show": 3
+        },
+        {
+          "file": "resources/js/levels/Level63.vue",
+          "note": "Real pixel size from the loaded preview image.",
+          "find": "dimensions.value = `${event.target.naturalWidth}",
+          "show": 1
+        },
+        {
+          "file": "resources/js/levels/Level63.vue",
+          "note": "accept= filters the picker dialog only — it is not validation.",
+          "find": "accept=\"image/*\"",
+          "show": 1
+        }
+      ],
+      "challenge": "Show the preview for several picked images at once (input multiple + an array of blob URLs). Revoke them all when the list is cleared."
     },
     {
       "number": 64,
       "module": 8,
+      "built": true,
       "title": "Validate type and size (both sides)",
-      "built": false
+      "goal": "Check type and size in the browser for a friendly instant message, and again on the server with a FormRequest — because the browser check can always be skipped.",
+      "flow": "pick image + title + category → Vue checks type/size → FormData POST /api/uploads/validated → UploadImageRequest rules → 201, or 422 errors shown under the fields",
+      "files": [
+        {
+          "file": "resources/js/levels/Level64.vue",
+          "note": "The browser side: same limits as the server, checked instantly.",
+          "find": "function checkInBrowser() {",
+          "show": 6
+        },
+        {
+          "file": "resources/js/levels/Level64.vue",
+          "note": "Laravel's 422 errors, kept per field.",
+          "find": "serverErrors.value = e.response.data.errors;",
+          "show": 2
+        },
+        {
+          "file": "app/Http/Requests/UploadImageRequest.php",
+          "note": "The real rules: image + mimes check the file's contents, not its name.",
+          "find": "'image' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],",
+          "show": 3
+        },
+        {
+          "file": "app/Http/Requests/UploadImageRequest.php",
+          "note": "Friendly 422 texts.",
+          "find": "'image.max' => 'The image may not be larger than 2 MB.',",
+          "show": 2
+        },
+        {
+          "file": "app/Http/Controllers/Api/UploadController.php",
+          "note": "This only runs with valid data — the FormRequest already said yes.",
+          "find": "public function storeValidated(UploadImageRequest $request)",
+          "show": 4
+        }
+      ],
+      "challenge": "Rename a .txt file to photo.jpg and upload it with the browser check skipped. Which rule refuses it, and why can't the browser catch that one?"
     },
     {
       "number": 65,
       "module": 8,
+      "built": true,
       "title": "Package: Intervention Image — resize and thumbnails",
-      "built": false,
+      "goal": "Make a 300px thumbnail from every uploaded photo with Intervention Image (GD driver), and compare original vs thumb dimensions and file size.",
+      "flow": "pick photo → FormData POST /api/uploads/thumbnail → store original → ImageManager(GD)->read() → scaleDown(width: 300) → save() the thumb → JSON with both URLs and sizes",
+      "files": [
+        {
+          "file": "app/Http/Controllers/Api/UploadController.php",
+          "note": "Read the upload with the GD driver (built into XAMPP).",
+          "find": "$image = (new ImageManager(new Driver))->read($file->getRealPath());",
+          "show": 2
+        },
+        {
+          "file": "app/Http/Controllers/Api/UploadController.php",
+          "note": "Shrink keeping the shape; never enlarges a small image.",
+          "find": "$image->scaleDown(width: 300);",
+          "show": 2
+        },
+        {
+          "file": "app/Http/Controllers/Api/UploadController.php",
+          "note": "save() writes the thumbnail next to the originals.",
+          "find": "$image->save(Storage::disk('public')->path($thumbPath));",
+          "show": 2
+        },
+        {
+          "file": "resources/js/levels/Level65.vue",
+          "note": "Original and thumb side by side, with sizes from Laravel.",
+          "find": "data-test=\"thumb-original-info\"",
+          "show": 3
+        }
+      ],
+      "challenge": "Also make a square 300×300 version with cover(300, 300) for cards. When is cover() better than scaleDown(), and what does it cut off?",
       "package": {
-        "name": "intervention/image"
+        "name": "intervention/image",
+        "side": "composer",
+        "install": "composer require intervention/image"
       }
     },
     {
       "number": 66,
       "module": 8,
+      "built": true,
       "title": "Package: spatie/laravel-medialibrary — files attached to models",
-      "built": false,
+      "goal": "Attach photos to a Deal model with spatie/laravel-medialibrary: the package keeps the database row, makes a thumb conversion, and deletes file + thumbnails with the row.",
+      "flow": "pick deal → GET /api/deals/{id}/media → upload FormData → $deal->addMedia(...)->toMediaCollection('photos') → media table row + file + thumb conversion → JSON; delete removes all three",
+      "files": [
+        {
+          "file": "app/Models/Deal.php",
+          "note": "implements HasMedia + the trait = addMedia(), getMedia()…",
+          "find": "class Deal extends Model implements HasMedia",
+          "show": 3
+        },
+        {
+          "file": "app/Models/Deal.php",
+          "note": "The named collection this level uses.",
+          "find": "$this->addMediaCollection('photos');",
+          "show": 1
+        },
+        {
+          "file": "app/Models/Deal.php",
+          "note": "The thumb conversion (nonQueued: made immediately, no worker).",
+          "find": "$this->addMediaConversion('thumb')",
+          "show": 4
+        },
+        {
+          "file": "app/Http/Controllers/Api/DealMediaController.php",
+          "note": "One line: disk + database row + thumbnail.",
+          "find": "$media = $deal->addMedia($request->file('image'))->toMediaCollection('photos');",
+          "show": 1
+        },
+        {
+          "file": "app/Http/Controllers/Api/DealMediaController.php",
+          "note": "Original URL vs thumb conversion URL.",
+          "find": "'thumb_url' => $media->getUrl('thumb'),",
+          "show": 1
+        },
+        {
+          "file": "config/media-library.php",
+          "note": "Published config: public disk + GD driver are the defaults.",
+          "find": "'disk_name' => env('MEDIA_DISK', 'public'),",
+          "show": 1
+        }
+      ],
+      "challenge": "Add a single-file 'cover' collection (singleFile()) next to 'photos'. What happens to the old cover when you upload a new one?",
       "package": {
-        "name": "spatie/laravel-medialibrary"
+        "name": "spatie/laravel-medialibrary",
+        "side": "composer",
+        "install": "composer require spatie/laravel-medialibrary && php artisan vendor:publish --provider=\"Spatie\\MediaLibrary\\MediaLibraryServiceProvider\" --tag=\"medialibrary-migrations\" --tag=\"medialibrary-config\" && php artisan migrate"
       }
     },
     {
