@@ -7,12 +7,12 @@ Learn **Vue 3 inside a Laravel project**, the setup where Vue lives in `resource
 - Every level has a **live demo** and a **"How this works"** box. The box lists the files the level runs through, in order, with real `file:line` links: a normal **click** opens that exact line in VS Code. (Ctrl+click is only for `file:line` text in the VS Code terminal; in the browser it just opens a background tab. Firefox may ask "Open Visual Studio Code?" the first time. If you Ctrl+click or middle-click anyway, the lab opens the link for you and shows a one-time tip.) You also get the demo's full source and a small **"Try it"** challenge.
 - **Mark done** saves your progress in the database. The bar at the top has one cell per level.
 
-**Levels 1–73 are built** (modules 1–9, including 15 package levels). The rest are planned below and show as "soon" in the app.
+**Levels 1–82 are built** (modules 1–10, including 17 package levels). The rest are planned below and show as "soon" in the app.
 
 - **Light / Dark / System** switch in the header (saved in your browser, no white flash on reload). The whole lab is styled with a small Tailwind v4 design system; see [Design system](#design-system-tailwind-v4) below.
 - **Old Vue vs new Vue:** [docs/VUE-OLD-VS-NEW.md](docs/VUE-OLD-VS-NEW.md) compares the Options API, Vuex and Vue 2 / Nuxt 2 with today's `<script setup>`, Pinia and Vite, using the same example both ways. Level 44 shows it live.
 
-Stack: Laravel 12 (PHP 8.2+), SQLite, Sanctum (SPA cookie login), spatie/laravel-permission, Intervention Image, spatie/laravel-medialibrary, spatie/laravel-activitylog, Vue 3.5 with `<script setup>`, Vue Router 5, Pinia 4 (setup stores), axios, Tailwind CSS 4.3 and Vite 8. No starter kit, no Inertia.
+Stack: Laravel 12 (PHP 8.2+), SQLite, Sanctum (SPA cookie login), spatie/laravel-permission, Intervention Image, spatie/laravel-medialibrary, spatie/laravel-activitylog, Laravel Reverb + Echo, Vue 3.5 with `<script setup>`, Vue Router 5, Pinia 4 (setup stores), axios, Tailwind CSS 4.3 and Vite 8. No starter kit, no Inertia.
 
 ---
 
@@ -112,15 +112,29 @@ php artisan db:seed --class=RelationshipLabSeeder
 
 Level 72 uses **vuedraggable@next** — that is the Vue 3 build; plain `npm install vuedraggable` would give you the Vue 2 version. Level 73 logs every deal create/update/delete (guest edits show causer "Guest"; log in and your name appears).
 
+### Queue / mail / notification / real-time levels (module 10)
+
+Levels 74–82 need two extra processes, each in its own terminal (or just use `composer run dev`, which already runs the queue worker):
+
+```bash
+php artisan queue:work    # levels 74–76: runs queued jobs and queued mail
+php artisan reverb:start  # levels 80–82 (optional): the WebSocket server
+```
+
+- **Queues (74–75):** the database driver (`QUEUE_CONNECTION=database`, already in `.env.example`). Without a worker, dispatched jobs simply wait in the `jobs` table and the pages say so — start the worker and they run by themselves.
+- **Mail (76):** `MAIL_MAILER=log`, so queued mail is written to `storage/logs/laravel.log` instead of being sent. No real SMTP is needed. For a local inbox UI, Mailpit works with `MAIL_MAILER=smtp`, `MAIL_HOST=127.0.0.1`, `MAIL_PORT=1025`.
+- **Notifications (77–78):** stored in the `notifications` table. As a guest the demo notifies `admin@lab.test`; log in as admin to see the bell.
+- **Reverb (80–82) is optional.** The config is committed and `.env.example` carries lab-only `REVERB_*` / `VITE_REVERB_*` values. On an older copy, paste that block into your `.env`, set `BROADCAST_CONNECTION=reverb`, restart `php artisan serve` + Vite, then run `php artisan reverb:start` in its own terminal (on Windows: a third Git Bash/PowerShell window, left open). Without Reverb, levels 81–82 still deliver messages by 3-second polling; only the presence "who is online" list needs the real WebSocket.
+
 **Why progress stays open:** "Mark done" (`/api/progress`) and levels 1–44 work without logging in, so nothing earlier breaks. Progress is one shared list for the whole lab (it's your own PC), not per user.
 
 ### Updating an older copy
 
 ```bash
 git pull
-composer install                              # new packages (…, Scout, Intervention Image, medialibrary, activitylog)
-npm install                                   # new packages (…, vuedraggable for level 72)
-php artisan migrate                           # adds the new tables (incl. media, airlines, tags, activity_log), keeps your progress
+composer install                              # new packages (…, Scout, Intervention Image, medialibrary, activitylog, Reverb)
+npm install                                   # new packages (…, vuedraggable for level 72, laravel-echo + pusher-js for level 81)
+php artisan migrate                           # adds the new tables (incl. media, airlines, tags, activity_log, job_runs, notifications), keeps your progress
 php artisan storage:link                      # once, for the module 8 upload URLs (also set APP_URL=http://localhost:8000 in .env)
 php artisan db:seed --class=AuthLabSeeder     # the demo users and roles (safe to run again)
 php artisan db:seed --class=ListLabSeeder     # the 60 trips for levels 56–61 (safe to run again)
@@ -176,6 +190,11 @@ app/
     DealTagController.php    many-to-many sync with pivot data (level 70)
     DealOrderController.php  save the drag order (level 72)
     ActivityController.php   who changed what (level 73)
+    QueueLabController.php   dispatch the report job + status board (levels 74–75)
+    MailLabController.php    queue the demo mail (level 76)
+    NotificationLabController.php  demo notification + bell endpoints (levels 77–78)
+    EventLabController.php   create deal, fire DealCreated (level 79)
+    BroadcastLabController.php  LabMessage broadcast + polling fallback (levels 80–82)
   Http/Controllers/Auth/
     SocialController.php     Login with GitHub / Google (level 55)
     LevelController.php      GET /api/levels: the level list
@@ -200,7 +219,13 @@ app/
     Tag.php                  belongsToMany deals through deal_tag (level 70)
     Trip.php                 the read-only list for module 7 (Scout's Searchable, a price scope)
     LevelProgress.php
+    JobRun.php               one row per demo job: status + progress (levels 74–75)
     User.php                 HasRoles from spatie/laravel-permission (level 52)
+  Jobs/GenerateDealReport.php  your first queued job (levels 74–75)
+  Mail/DealReportMail.php      queued Mailable + Markdown view (level 76)
+  Notifications/DealPriceAlert.php  database notification (levels 77–78)
+  Events/                      DealCreated (79), LabMessage broadcast (80–82)
+  Listeners/LogDealCreated.php auto-discovered listener (level 79)
   Support/
     Levels.php               reads levels.json, finds real line numbers
 resources/
@@ -212,7 +237,7 @@ resources/
     router.js                URL → page (module 3)
     App.vue                  header + <RouterView />
     pages/                   Home.vue, LevelPage.vue, Login.vue, NotFound.vue, demo/…
-    levels/                  Level01.vue … Level73.vue, one demo per level
+    levels/                  Level01.vue … Level82.vue, one demo per level
     components/              shared pieces + demo/ child components
     components/auth/         LoginForm, DemoLogin (switch user), UserMenu (header) — module 6
     components/base/         BaseButton, BaseCard, BaseInput, BaseBadge, BaseAlert, BaseModal (module 5)
@@ -223,6 +248,9 @@ resources/
     directives/editorLink.js v-editor-link: Ctrl/middle-click on a VS Code link still works + a tip
     lib/httpErrors.js        the axios interceptor for 401 / 403 / 419 / 429 (level 54)
     lib/fileSize.js          812 B / 48.2 KB / 1.4 MB for the upload levels
+    lib/echo.js              the Laravel Echo client (levels 80–82)
+    components/NotificationBell.vue  bell + unread badge (level 78)
+    components/RealtimeLab.vue       send/listen panel, Echo + polling fallback (levels 80–82)
     types/vue-router.d.ts    typed route meta (editor help only)
   css/app.css                ⭐ the Tailwind v4 design system (tokens, dark mode, utilities, components)
 docs/
@@ -230,6 +258,7 @@ docs/
 routes/
   web.php                    every URL → app.blade.php (except /api, dev tools…)
   api.php                    JSON endpoints (public, and the auth:sanctum group)
+  channels.php               private/presence channel auth callbacks (level 82)
 database/seeders/
   AuthLabSeeder.php          roles, permissions and the 3 demo users (safe to run again)
   ListLabSeeder.php          the 60 sample trips for module 7 (safe to run again)
@@ -260,7 +289,7 @@ tests/
 | 7 | 56–61 | Real-world lists (pagination, search, filter, sort in the URL) + spatie/laravel-query-builder, Scout | ✅ built |
 | 8 | 62–66 | File uploads and images (FormData, preview, validation) + Intervention Image, medialibrary | ✅ built |
 | 9 | 67–73 | Relationships (one-to-many, many-to-many) + vuedraggable, spatie/laravel-activitylog | ✅ built |
-| 10 | 74–82 | Queues, mail, notifications and real-time (Reverb) | planned |
+| 10 | 74–82 | Queues, mail, notifications and real-time (Reverb) | ✅ built |
 | 11 | 83–91 | Cache, scheduler, exports and UI extras | planned |
 | 12 | 92–100 | Testing and code quality | planned |
 
@@ -286,6 +315,8 @@ The planned levels were renumbered when module 5 was added. A few small planned 
 
 **Module 9 · Relationships:** 67 One-to-many: airline has many deals · 68 Eager loading with `->with()` (check with Flow Tracer) · 69 Select a parent in a form · 70 Many-to-many with pivot data: deals and tags · 71 Counts with withCount · 72 📦 vuedraggable — drag to reorder, save the order · 73 📦 spatie/laravel-activitylog — who changed what
 
+**Module 10 · Queues, mail, notifications and real-time:** 74 Your first queued job and the queue worker (database driver) · 75 Job status in Vue · 76 Send a mail (Mailable) and queue it · 77 Database notifications · 78 Notification bell in Vue · 79 Events and listeners · 80 📦 Laravel Reverb — your own WebSocket server · 81 📦 Laravel Echo in Vue — live updates · 82 Private and presence channels: auth and who is online
+
 ---
 
 ## Package map
@@ -309,8 +340,8 @@ Every package here is free and open source. They're all checked to work on **PHP
 | 66 ✅ | `spatie/laravel-medialibrary` | composer | files and images attached to models |
 | 72 ✅ | `vuedraggable@next` | npm | drag-and-drop to reorder (the `@next` tag is the Vue 3 build; plain `vuedraggable` is Vue 2) |
 | 73 ✅ | `spatie/laravel-activitylog` | composer | who changed what, and when (old → new values, causer) |
-| 80 | `laravel/reverb` | composer | your own WebSocket server (runs on Windows; Linux is smoother) |
-| 81 | `laravel-echo` + `pusher-js` | npm | live updates in Vue |
+| 80 ✅ | `laravel/reverb` | composer | your own WebSocket server (runs on Windows; Linux is smoother) |
+| 81 ✅ | `laravel-echo` + `pusher-js` | npm | live updates in Vue |
 | 86–87 | `maatwebsite/excel` | composer | Excel/CSV export and import (needs the zip and gd PHP extensions: in XAMPP's php.ini make sure `extension=zip` and `extension=gd` are not commented out) |
 | 88 | `barryvdh/laravel-dompdf` | composer | PDF downloads |
 | 89 | `vue-chartjs` + `chart.js` | npm | charts |
