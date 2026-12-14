@@ -1,0 +1,76 @@
+# docs/github-actions-tests.yml — GitHub Actions CI (level 99), ready to activate.
+# WHY IS IT IN docs/? The assistant's GitHub token has no "workflow" scope, so it
+# cannot create files under .github/workflows/. To switch CI on, copy this file to
+# .github/workflows/tests.yml and push it yourself (your own git login can):
+#   mkdir -p .github/workflows && cp docs/github-actions-tests.yml .github/workflows/tests.yml
+#   git add .github/workflows/tests.yml && git commit -m "Add CI workflow" && git push
+# From then on, every push and pull request runs the workflow below.
+# Every push and pull request runs the lab's full safety net on a clean
+# Ubuntu machine: PHP tests (PHPUnit + Pest), Larastan, Vitest, a production
+# build, and the Playwright browser tests on Chromium.
+# A red X here means a test caught a problem before a user did.
+# Watch runs in the repo's "Actions" tab on GitHub.
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+# A newer push to the same branch cancels the older, now-pointless run.
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v4
+
+      - name: Set up PHP 8.2 (the lab's minimum, same as XAMPP at home)
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: mbstring, xml, curl, zip, gd, pdo_sqlite, sqlite3, bcmath, intl, fileinfo
+          coverage: none
+
+      - name: Install PHP packages
+        run: composer install --no-interaction --prefer-dist
+
+      - name: Prepare .env (tests use in-memory SQLite; e2e uses its own file)
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+          touch database/database.sqlite
+          php artisan storage:link
+
+      - name: Set up Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install JS packages (exact versions from package-lock.json)
+        run: npm ci
+
+      - name: PHP tests (PHPUnit + Pest)
+        run: php artisan test
+
+      - name: Larastan static analysis (level 96)
+        run: composer analyse
+
+      - name: Vue unit tests (Vitest, levels 97-98)
+        run: npm run test:unit
+
+      - name: Build the frontend (Playwright tests the built files)
+        run: npm run build
+
+      - name: Install the Chromium test browser
+        run: npx playwright install --with-deps chromium
+
+      - name: Browser tests (Playwright, Chromium only in CI for speed)
+        run: npm run test:e2e -- --project=chromium
