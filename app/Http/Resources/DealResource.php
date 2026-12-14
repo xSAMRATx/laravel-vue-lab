@@ -9,9 +9,11 @@
 
 namespace App\Http\Resources;
 
+use App\Models\Deal;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
+/** @mixin Deal Larastan (level 96): $this->... reads the model. */
 class DealResource extends JsonResource
 {
     public function toArray(Request $request): array

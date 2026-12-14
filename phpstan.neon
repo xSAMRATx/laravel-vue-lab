@@ -1,0 +1,25 @@
+# phpstan.neon — Larastan settings (level 96).
+# Larastan = PHPStan + Laravel knowledge (Eloquent models, facades, routes).
+# It reads your code WITHOUT running it and reports likely bugs:
+# calling a method that does not exist, passing a string where an int
+# belongs, using a variable that might be null, and so on.
+#
+# Run: composer analyse        (or: vendor/bin/phpstan analyse)
+#
+# "level" is strictness, 0 (loosest) to 10 (strictest). This lab runs
+# level 5: strict enough to catch real mistakes, loose enough that a
+# learning codebase is not buried in docblock homework. Raise it one
+# step at a time in your own projects and fix what it finds.
+includes:
+    - vendor/larastan/larastan/extension.neon
+    # Accepted existing findings, each explained in that file. New errors still fail.
+    - phpstan-baseline.neon
+
+parameters:
+    level: 5
+    paths:
+        - app
+    # Files Larastan cannot judge fairly in this lab, with reasons:
+    excludePaths:
+        # Telescope/Pulse vendor-published providers follow those packages' shapes.
+        - app/Providers/TelescopeServiceProvider.php

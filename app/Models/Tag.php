@@ -17,6 +17,7 @@ class Tag extends Model
 
     // Level 70: belongsToMany goes through the deal_tag pivot table.
     // withPivot('is_featured') also loads that extra column, as $deal->pivot->is_featured.
+    /** @return BelongsToMany<Deal, $this> */
     public function deals(): BelongsToMany
     {
         return $this->belongsToMany(Deal::class)->withPivot('is_featured')->withTimestamps();

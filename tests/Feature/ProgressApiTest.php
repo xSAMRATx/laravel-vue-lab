@@ -34,12 +34,14 @@ class ProgressApiTest extends TestCase
         $this->deleteJson('/api/progress/2')->assertOk()->assertExactJson(['done' => []]);
     }
 
-    public function test_levels_that_are_not_built_or_do_not_exist_are_refused(): void
+    public function test_levels_that_do_not_exist_are_refused(): void
     {
-        $this->postJson('/api/progress/100')->assertNotFound(); // planned, not built yet
+        // All 100 levels are built now, so even level 100 can be marked done.
+        $this->postJson('/api/progress/100')->assertOk()->assertExactJson(['done' => [100]]);
+        $this->postJson('/api/progress/101')->assertNotFound(); // past the last level
         $this->postJson('/api/progress/500')->assertNotFound(); // does not exist
         $this->postJson('/api/progress/abc')->assertNotFound(); // not a number
 
-        $this->assertDatabaseCount('level_progress', 0);
+        $this->assertDatabaseCount('level_progress', 1);
     }
 }

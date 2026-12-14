@@ -8,9 +8,11 @@
 
 namespace App\Http\Resources;
 
+use App\Models\Trip;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
+/** @mixin Trip Larastan (level 96): $this->... reads the model. */
 class TripResource extends JsonResource
 {
     public function toArray(Request $request): array

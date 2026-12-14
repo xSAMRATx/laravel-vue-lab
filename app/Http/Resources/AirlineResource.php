@@ -9,9 +9,11 @@
 
 namespace App\Http\Resources;
 
+use App\Models\Airline;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
+/** @mixin Airline Larastan (level 96): $this->... reads the model. */
 class AirlineResource extends JsonResource
 {
     public function toArray(Request $request): array

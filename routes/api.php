@@ -20,6 +20,7 @@ use App\Http\Controllers\Api\DealMediaController;
 use App\Http\Controllers\Api\DealOrderController;
 use App\Http\Controllers\Api\DealTagController;
 use App\Http\Controllers\Api\EventLabController;
+use App\Http\Controllers\Api\FavouriteController;
 use App\Http\Controllers\Api\LabStatsController;
 use App\Http\Controllers\Api\LevelController;
 use App\Http\Controllers\Api\MailLabController;
@@ -103,6 +104,12 @@ Route::post('/deals-import', [DealFileController::class, 'import'])->middleware(
 Route::get('/deals-pdf', [DealFileController::class, 'pdf']);                            // level 88 (?stream=1 to view)
 Route::get('/chart-lab/deals', [ChartLabController::class, 'deals']);                    // level 89: aggregates
 Route::get('/pulse-lab/status', [PulseLabController::class, 'status']);                  // level 91: honest status
+
+// ---------- Module 12: the level-100 final project (deal wishlist) ----------
+// Open like progress: one shared lab wishlist, no login needed on your own PC.
+Route::get('/favourites', [FavouriteController::class, 'index']);            // level 100: my saved deals
+Route::post('/favourites', [FavouriteController::class, 'store']);           // level 100: save one (+ optional note)
+Route::delete('/favourites/{deal}', [FavouriteController::class, 'destroy']); // level 100: unsave
 
 // ---------- Module 6: login, roles and permissions ----------
 

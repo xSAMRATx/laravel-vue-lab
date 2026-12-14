@@ -7,12 +7,12 @@ Learn **Vue 3 inside a Laravel project**, the setup where Vue lives in `resource
 - Every level has a **live demo** and a **"How this works"** box. The box lists the files the level runs through, in order, with real `file:line` links: a normal **click** opens that exact line in VS Code. (Ctrl+click is only for `file:line` text in the VS Code terminal; in the browser it just opens a background tab. Firefox may ask "Open Visual Studio Code?" the first time. If you Ctrl+click or middle-click anyway, the lab opens the link for you and shows a one-time tip.) You also get the demo's full source and a small **"Try it"** challenge.
 - **Mark done** saves your progress in the database. The bar at the top has one cell per level.
 
-**Levels 1–91 are built** (modules 1–11, including 23 package levels). The rest are planned below and show as "soon" in the app.
+**All 100 levels are built 🎉** (modules 1–12, including 27 package levels). Level 100 is a final project: a worked deal-wishlist feature, plus a checklist to build your own variant end to end.
 
 - **Light / Dark / System** switch in the header (saved in your browser, no white flash on reload). The whole lab is styled with a small Tailwind v4 design system; see [Design system](#design-system-tailwind-v4) below.
 - **Old Vue vs new Vue:** [docs/VUE-OLD-VS-NEW.md](docs/VUE-OLD-VS-NEW.md) compares the Options API, Vuex and Vue 2 / Nuxt 2 with today's `<script setup>`, Pinia and Vite, using the same example both ways. Level 44 shows it live.
 
-Stack: Laravel 12 (PHP 8.2+), SQLite, Sanctum (SPA cookie login), spatie/laravel-permission, Intervention Image, spatie/laravel-medialibrary, spatie/laravel-activitylog, Laravel Reverb + Echo, maatwebsite/excel, laravel-dompdf, Laravel Pulse (optional, off on SQLite), Vue 3.5 with `<script setup>`, Vue Router 5, Pinia 4 (setup stores), axios, vue-chartjs + chart.js, vue-i18n, Tailwind CSS 4.3 and Vite 8. No starter kit, no Inertia.
+Stack: Laravel 12 (PHP 8.2+), SQLite, Sanctum (SPA cookie login), spatie/laravel-permission, Intervention Image, spatie/laravel-medialibrary, spatie/laravel-activitylog, Laravel Reverb + Echo, maatwebsite/excel, laravel-dompdf, Laravel Pulse (optional, off on SQLite), Vue 3.5 with `<script setup>`, Vue Router 5, Pinia 4 (setup stores), axios, vue-chartjs + chart.js, vue-i18n, Tailwind CSS 4.3 and Vite 8. Tested with PHPUnit + Pest, Larastan, Vitest + Vue Test Utils and Playwright, all run by GitHub Actions on every push. No starter kit, no Inertia.
 
 ---
 
@@ -137,15 +137,26 @@ Levels 83–91 need no new tables and no seed. Notes:
 - **PDF (88)** renders a Blade view with dompdf. Bengali text needs a Bengali font registered in `config/dompdf.php` and shaping is limited — the demo PDF is English.
 - **Pulse (91) is optional and OFF.** It is installed and `config/pulse.php` is committed, but its storage needs MySQL/PostgreSQL, so on SQLite its migrations are deliberately not run and `PULSE_ENABLED=false`. On a MySQL/PostgreSQL project: `php artisan vendor:publish --provider="Laravel\Pulse\PulseServiceProvider"`, `php artisan migrate`, set `PULSE_ENABLED=true`, open `/pulse` (lab-staff gate).
 
+### Testing / final-project levels (module 12)
+
+Levels 92–99 teach testing with this lab's own real tests as the examples; level 100 builds a deal wishlist end to end. Notes:
+
+- **PHP tests (92–95):** `php artisan test` runs PHPUnit class tests and Pest tests together; `vendor/bin/pest` is the same suite with prettier output. Tests use in-memory SQLite (`phpunit.xml`), so your real database and progress are never touched.
+- **Pest version:** Pest 3, because Pest 4 needs PHP 8.3 and the lab supports PHP 8.2 (XAMPP). Pest 3 holds PHPUnit at 11.5.56 — Composer knows about the conflict, so don't force-upgrade PHPUnit.
+- **Larastan (96):** `composer analyse` runs static analysis at level 5 and passes clean. Seven package-type findings are accepted in `phpstan-baseline.neon`, each with its reason.
+- **Vitest (97–98):** `npm run test:unit` tests Vue components and Pinia stores (axios mocked) in jsdom — no Laravel needed.
+- **Playwright + CI (99):** `npm run test:e2e` drives a real browser; `.github/workflows/tests.yml` runs PHP tests, Larastan, Vitest, the build and Playwright (Chromium) on GitHub on every push and pull request. Watch it in the repo's **Actions** tab.
+- **Final project (100):** the wishlist needs its table — `php artisan migrate` (one new table, `deal_favourites`; your progress, deals and users are kept). No seed needed.
+
 **Why progress stays open:** "Mark done" (`/api/progress`) and levels 1–44 work without logging in, so nothing earlier breaks. Progress is one shared list for the whole lab (it's your own PC), not per user.
 
 ### Updating an older copy
 
 ```bash
 git pull
-composer install                              # new packages (…, Scout, Intervention Image, medialibrary, activitylog, Reverb, Excel, dompdf, Pulse)
-npm install                                   # new packages (…, vuedraggable 72, laravel-echo + pusher-js 81, vue-chartjs + chart.js 89, vue-i18n 90)
-php artisan migrate                           # adds the new tables (incl. media, airlines, tags, activity_log, job_runs, notifications; module 11 adds none), keeps your progress
+composer install                              # new packages (…, Excel, dompdf, Pulse, Pest 95, Larastan 96)
+npm install                                   # new packages (…, vue-chartjs + chart.js 89, vue-i18n 90, Vitest + Vue Test Utils 97)
+php artisan migrate                           # adds the new tables (incl. media, airlines, tags, activity_log, job_runs, notifications, deal_favourites 100; module 11 adds none), keeps your progress
 php artisan storage:link                      # once, for the module 8 upload URLs (also set APP_URL=http://localhost:8000 in .env)
 php artisan db:seed --class=AuthLabSeeder     # the demo users and roles (safe to run again)
 php artisan db:seed --class=ListLabSeeder     # the 60 trips for levels 56–61 (safe to run again)
@@ -212,6 +223,7 @@ app/
     DealFileController.php    Excel export/import + PDF (levels 86–88)
     ChartLabController.php    chart aggregates (level 89)
     PulseLabController.php    honest Pulse status (level 91)
+    FavouriteController.php   deal wishlist, the final project (level 100)
   Http/Controllers/Auth/
     SocialController.php     Login with GitHub / Google (level 55)
     LevelController.php      GET /api/levels: the level list
@@ -238,6 +250,7 @@ app/
     LevelProgress.php
     JobRun.php               one row per demo job: status + progress (levels 74–75)
     User.php                 HasRoles from spatie/laravel-permission (level 52)
+    DealFavourite.php        one saved deal in the wishlist (level 100)
   Console/Commands/DealsReportCommand.php  php artisan lab:deals-report (level 85)
   Exports/DealsExport.php      Excel/CSV export shape (level 86)
   Imports/DealsImport.php      Excel/CSV import + row validation (level 87)
@@ -259,7 +272,7 @@ resources/
     router.js                URL → page (module 3)
     App.vue                  header + <RouterView />
     pages/                   Home.vue, LevelPage.vue, Login.vue, NotFound.vue, demo/…
-    levels/                  Level01.vue … Level91.vue, one demo per level
+    levels/                  Level01.vue … Level100.vue, one demo per level
     components/              shared pieces + demo/ child components
     components/auth/         LoginForm, DemoLogin (switch user), UserMenu (header) — module 6
     components/base/         BaseButton, BaseCard, BaseInput, BaseBadge, BaseAlert, BaseModal (module 5)
@@ -288,8 +301,14 @@ database/seeders/
   ListLabSeeder.php          the 60 sample trips for module 7 (safe to run again)
   RelationshipLabSeeder.php  airlines, tags and deal links for module 9 (safe to run again)
 tests/
-  Feature/                   PHPUnit tests for every API endpoint + levels.json
-  e2e/                       Playwright browser tests
+  Feature/                   PHPUnit + Pest tests for every API endpoint + levels.json (levels 92-95, 100)
+  Pest.php                   Pest setup (level 95)
+  unit/                      Vitest: Vue components + Pinia stores (levels 97-98)
+  e2e/                       Playwright browser tests (level 99)
+phpstan.neon                 Larastan settings, level 5 (level 96)
+phpstan-baseline.neon        accepted Larastan findings, each explained (level 96)
+vitest.config.js             Vitest + jsdom settings (levels 97-98)
+.github/workflows/tests.yml  GitHub Actions CI: all test layers on push/PR (level 99)
 ```
 
 ### Adding a level later
@@ -315,9 +334,9 @@ tests/
 | 9 | 67–73 | Relationships (one-to-many, many-to-many) + vuedraggable, spatie/laravel-activitylog | ✅ built |
 | 10 | 74–82 | Queues, mail, notifications and real-time (Reverb) | ✅ built |
 | 11 | 83–91 | Cache, scheduler, exports and UI extras | ✅ built |
-| 12 | 92–100 | Testing and code quality | planned |
+| 12 | 92–100 | Testing and code quality | ✅ built |
 
-The planned levels were renumbered when module 5 was added. A few small planned levels were merged (for example "logout" into "login"), so the total is still 100.
+All 12 modules are built. (The levels were renumbered when module 5 was added and a few small planned levels were merged, for example "logout" into "login", so the total stayed 100.)
 
 ### Built levels
 
@@ -342,6 +361,8 @@ The planned levels were renumbered when module 5 was added. A few small planned 
 **Module 10 · Queues, mail, notifications and real-time:** 74 Your first queued job and the queue worker (database driver) · 75 Job status in Vue · 76 Send a mail (Mailable) and queue it · 77 Database notifications · 78 Notification bell in Vue · 79 Events and listeners · 80 📦 Laravel Reverb — your own WebSocket server · 81 📦 Laravel Echo in Vue — live updates · 82 Private and presence channels: auth and who is online
 
 **Module 11 · Cache, scheduler, exports and UI extras:** 83 Cache a slow query and clear it when data changes · 84 Rate limiting an API · 85 Artisan command + scheduler · 86 📦 Laravel Excel — export deals to Excel/CSV · 87 Import from Excel/CSV with validation · 88 📦 laravel-dompdf — download a PDF · 89 📦 vue-chartjs — a dashboard chart · 90 📦 vue-i18n — English / বাংলা · 91 📦 Laravel Pulse — app health dashboard (optional, needs MySQL/PostgreSQL)
+
+**Module 12 · Testing and code quality:** 92 Your first PHPUnit feature test · 93 Test validation (422) and policies · 94 Fake mail, queues and notifications · 95 📦 Pest — nicer PHP tests · 96 📦 Larastan — find bugs without running code · 97 📦 Vitest + Vue Test Utils — test a Vue component · 98 Test a Pinia store and mock axios · 99 📦 Playwright — full flows in a real browser, run on GitHub Actions · 100 Final project: build a feature end to end 🎉
 
 ---
 
@@ -373,10 +394,10 @@ Every package here is free and open source. They're all checked to work on **PHP
 | 89 ✅ | `vue-chartjs` + `chart.js` | npm | charts |
 | 90 ✅ | `vue-i18n` | npm | English / বাংলা translations |
 | 91 ✅ | `laravel/pulse` | composer | an app health dashboard (**optional: needs MySQL or PostgreSQL, not SQLite**) |
-| 95 | `pestphp/pest` | composer (dev) | nicer PHP tests |
-| 96 | `larastan/larastan` | composer (dev) | finds bugs without running the code |
-| 97 | `vitest` + `@vue/test-utils` | npm (dev) | tests for Vue components and stores |
-| 99 | `@playwright/test` | npm (dev) | full browser tests (already used for this lab's own tests) |
+| 95 ✅ | `pestphp/pest` + `pestphp/pest-plugin-laravel` | composer (dev) | nicer PHP tests (Pest 3 for PHP 8.2; holds PHPUnit at 11.5.56) |
+| 96 ✅ | `larastan/larastan` | composer (dev) | finds bugs without running the code (level 5, clean, 7 baselined) |
+| 97 ✅ | `vitest` + `@vue/test-utils` + `jsdom` | npm (dev) | tests for Vue components and stores |
+| 99 ✅ | `@playwright/test` | npm (dev) | full browser tests + GitHub Actions CI |
 
 Left out on purpose: anything that needs `pcntl` (not on Windows PHP), Horizon (Redis only) and anything with a paid key.
 
@@ -412,14 +433,19 @@ The Laravel side (models, FormRequests, policies, queues) is the same in both.
 ## Tests
 
 ```bash
-php artisan test        # PHPUnit: every API endpoint + levels.json checks
+php artisan test        # PHPUnit + Pest: every API endpoint + levels.json checks
+vendor/bin/pest         # the same PHP suite, Pest's runner (level 95)
+composer analyse        # Larastan static analysis, level 5 (level 96)
 vendor/bin/pint         # code style
+npm run test:unit       # Vitest: Vue components + Pinia stores (levels 97-98)
 npm run build           # needed before the browser tests
 npx playwright install  # once, downloads the test browsers
-npm run test:e2e        # Playwright: Chromium, Firefox and a phone screen
+npm run test:e2e        # Playwright: Chromium, Firefox and a phone screen (level 99)
 ```
 
 The browser tests use their own database (`database/e2e.sqlite`), so your progress is safe. They run the same in Git Bash, Windows cmd, PowerShell and Linux.
+
+**CI:** `.github/workflows/tests.yml` runs all of the above on GitHub Actions on every push and pull request (PHP 8.2 + Node 22; Playwright on Chromium only, for speed). A green check on your commit means every layer passed on a clean machine; a red X links to the failing step's log. You can add a status badge to your fork's README from the repo's Actions tab (… → Create status badge).
 
 ## License
 
