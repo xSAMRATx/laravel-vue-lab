@@ -2409,49 +2409,268 @@
     {
       "number": 67,
       "module": 9,
+      "built": true,
       "title": "One-to-many: airline has many deals",
-      "built": false
+      "goal": "Model one-to-many both ways: an airline hasMany deals, a deal belongsTo an airline, and the JSON nests deals inside their airline.",
+      "flow": "GET /api/airlines → Airline::with('deals') → AirlineResource nests DealResource rows → Vue groups by airline; the picker shows $deal->airline the other way",
+      "files": [
+        {
+          "file": "app/Models/Airline.php",
+          "note": "hasMany: look in deals.airline_id for my id.",
+          "find": "return $this->hasMany(Deal::class);",
+          "show": 2
+        },
+        {
+          "file": "app/Models/Deal.php",
+          "note": "belongsTo: the other side of the same link.",
+          "find": "return $this->belongsTo(Airline::class);",
+          "show": 2
+        },
+        {
+          "file": "app/Http/Controllers/Api/AirlineController.php",
+          "note": "Load airlines with their deals nested (lab deals only).",
+          "find": "->with(['deals' => fn ($q) => $q->whereNull('user_id')->orderBy('sort_order')->orderBy('id')])",
+          "show": 2
+        },
+        {
+          "file": "app/Http/Resources/AirlineResource.php",
+          "note": "Nested JSON: deals inside the airline, only when loaded.",
+          "find": "'deals' => DealResource::collection($this->whenLoaded('deals')),",
+          "show": 1
+        },
+        {
+          "file": "resources/js/levels/Level67.vue",
+          "note": "Expandable airline cards; the picker reads the reverse direction.",
+          "find": "data-test=\"airline-card\"",
+          "show": 2
+        }
+      ],
+      "challenge": "Add a country filter: GET /api/airlines?country=Bangladesh. Which side filters — the airline query or the nested deals query — and why?"
     },
     {
       "number": 68,
       "module": 9,
+      "built": true,
       "title": "Eager loading with ->with() (check with Flow Tracer)",
-      "built": false
+      "goal": "See the N+1 problem with real numbers: lazy loading runs 1 + N queries, eager loading with ->with() always runs 2. Check both with Flow Tracer (Alt+click) or Debugbar.",
+      "flow": "Run lazy / Run eager → GET /api/eager-loading-demo?mode=… → controller counts the real SQL queries → same data, very different query_count",
+      "files": [
+        {
+          "file": "app/Http/Controllers/Api/AirlineController.php",
+          "note": "Lazy: one deals query per airline — the N in N+1.",
+          "find": "'deals' => $airline->deals->whereNull('user_id')->pluck('title')->values(), // ← one query each time",
+          "show": 1
+        },
+        {
+          "file": "app/Http/Controllers/Api/AirlineController.php",
+          "note": "Eager: with('deals') loads every deal in one more query.",
+          "find": "->with(['deals' => fn ($q) => $q->whereNull('user_id')])",
+          "show": 3
+        },
+        {
+          "file": "app/Http/Controllers/Api/AirlineController.php",
+          "note": "Honest counting: clear the query log, run, count it.",
+          "find": "$queryCount = count(DB::connection()->getQueryLog());",
+          "show": 2
+        },
+        {
+          "file": "resources/js/levels/Level68.vue",
+          "note": "Both runs side by side with their query counts.",
+          "find": "data-test=\"lazy-count\"",
+          "show": 1
+        }
+      ],
+      "challenge": "Eager-load two levels deep: airlines with deals AND each deal's tags (with('deals.tags')). How many queries now — and does the number grow with more airlines?"
     },
     {
       "number": 69,
       "module": 9,
+      "built": true,
       "title": "Select a parent in a form",
-      "built": false
+      "goal": "Choose a parent record in a form: an airline <select> filled from the API, saved as airline_id, and checked on the server with exists:airlines,id.",
+      "flow": "GET /api/airlines fills the select → POST/PUT /api/deals with airline_id → StoreDealRequest exists rule → 201/200 with the airline nested, or 422 under the select",
+      "files": [
+        {
+          "file": "resources/js/levels/Level69.vue",
+          "note": "The parent select: null means no airline.",
+          "find": "<option :value=\"null\">No airline</option>",
+          "show": 2
+        },
+        {
+          "file": "app/Http/Requests/StoreDealRequest.php",
+          "note": "nullable + exists: no parent is fine, a fake parent is not.",
+          "find": "'airline_id' => ['sometimes', 'nullable', 'integer', 'exists:airlines,id'],",
+          "show": 1
+        },
+        {
+          "file": "app/Http/Requests/StoreDealRequest.php",
+          "note": "The friendly 422 text under the select.",
+          "find": "'airline_id.exists' => 'Please choose an airline from the list.',",
+          "show": 1
+        },
+        {
+          "file": "resources/js/levels/Level69.vue",
+          "note": "Prove it: send airline_id 999999 and read the 422.",
+          "find": "data-test=\"parent-bad\"",
+          "show": 1
+        }
+      ],
+      "challenge": "Make the airline required for new deals but optional when editing. Which rule changes, and where does UpdateDealRequest get it from?"
     },
     {
       "number": 70,
       "module": 9,
+      "built": true,
       "title": "Many-to-many with pivot data: deals and tags",
-      "built": false
+      "goal": "Many-to-many with data on the link itself: deals and tags through the deal_tag pivot, where is_featured says this tag is featured on this deal.",
+      "flow": "pick a deal → GET /api/deals/{id}/tags → tick checkboxes → PUT the same URL → tags()->sync() attaches, detaches and writes pivot data in one call",
+      "files": [
+        {
+          "file": "app/Models/Deal.php",
+          "note": "belongsToMany + withPivot: load the extra pivot column.",
+          "find": "return $this->belongsToMany(Tag::class)->withPivot('is_featured')->withTimestamps();",
+          "show": 1
+        },
+        {
+          "file": "app/Http/Controllers/Api/DealTagController.php",
+          "note": "sync(): attach + detach + pivot update in one call.",
+          "find": "$deal->tags()->sync($pivot);",
+          "show": 1
+        },
+        {
+          "file": "app/Http/Requests/SyncDealTagsRequest.php",
+          "note": "Every sent id must be a real tag, sent once.",
+          "find": "'tags.*.id' => ['required', 'integer', 'distinct', 'exists:tags,id'],",
+          "show": 1
+        },
+        {
+          "file": "app/Http/Resources/TagResource.php",
+          "note": "Pivot data in JSON, only when loaded through a deal.",
+          "find": "'is_featured' => $this->whenPivotLoaded('deal_tag', fn () => (bool) $this->pivot->is_featured),",
+          "show": 1
+        },
+        {
+          "file": "resources/js/levels/Level70.vue",
+          "note": "Checkboxes for attach/detach, a second tick for the pivot.",
+          "find": "data-test=\"tags-save\"",
+          "show": 1
+        }
+      ],
+      "challenge": "Show only featured tags on the level 67 airline cards. Do you filter in the eager-load query, in the resource, or in Vue — and what does each choice cost?"
     },
     {
       "number": 71,
       "module": 9,
+      "built": true,
       "title": "Counts with withCount",
-      "built": false
+      "goal": "Count related rows without loading them: withCount('deals') adds deals_count in SQL, and orderBy can sort airlines and tags by that count.",
+      "flow": "GET /api/relationship-counts?direction=desc → withCount + orderBy('deals_count') → JSON with counts but no deals array → Vue bars and badges",
+      "files": [
+        {
+          "file": "app/Http/Controllers/Api/AirlineController.php",
+          "note": "withCount for airlines and tags, sorted by the count.",
+          "find": "Airline::query()->withCount(['deals' => $labDeals])->orderBy('deals_count', $direction)->orderBy('name')->get()",
+          "show": 1
+        },
+        {
+          "file": "app/Http/Resources/AirlineResource.php",
+          "note": "whenCounted: the count appears only when withCount ran.",
+          "find": "'deals_count' => $this->whenCounted('deals'),",
+          "show": 1
+        },
+        {
+          "file": "resources/js/levels/Level71.vue",
+          "note": "Most first / fewest first re-asks the server to sort.",
+          "find": "data-test=\"counts-desc\"",
+          "show": 3
+        }
+      ],
+      "challenge": "Add withAvg('deals', 'price') next to withCount so each airline also shows its average deal price. What is the JSON key called?"
     },
     {
       "number": 72,
       "module": 9,
+      "built": true,
       "title": "Package: vuedraggable — drag to reorder, save the order",
-      "built": false,
+      "goal": "Drag rows to reorder them with vuedraggable (the Vue 3 build), save the order as deals.sort_order, and prove it survives a reload.",
+      "flow": "GET /api/deal-order → drag (or ↑ ↓) → PUT /api/deal-order {ids: […]} → sort_order 1, 2, 3… in a transaction → reload shows the same order",
+      "files": [
+        {
+          "file": "resources/js/levels/Level72.vue",
+          "note": "vuedraggable: v-model list, item-key, drag handle, @end saves.",
+          "find": "<draggable v-model=\"deals\" item-key=\"id\" handle=\".drag-handle\" animation=\"200\" class=\"space-y-2\" data-test=\"order-list\" @end=\"save\">",
+          "show": 2
+        },
+        {
+          "file": "resources/js/levels/Level72.vue",
+          "note": "Save sends just the ids, top to bottom.",
+          "find": "const { data } = await axios.put('/api/deal-order', { ids: deals.value.map((deal) => deal.id) });",
+          "show": 1
+        },
+        {
+          "file": "app/Http/Requests/ReorderDealsRequest.php",
+          "note": "Real ids, no duplicates, or a 422.",
+          "find": "'ids.*' => ['integer', 'distinct', 'exists:deals,id'],",
+          "show": 1
+        },
+        {
+          "file": "app/Http/Controllers/Api/DealOrderController.php",
+          "note": "Positions written all-or-nothing in a transaction.",
+          "find": "Deal::query()->whereKey($id)->update(['sort_order' => $index + 1]);",
+          "show": 1
+        }
+      ],
+      "challenge": "Reorder only within one airline (level 67 cards). Should sort_order be global or per-airline — what breaks either way?",
       "package": {
-        "name": "vuedraggable"
+        "name": "vuedraggable",
+        "side": "npm",
+        "install": "npm install vuedraggable@next"
       }
     },
     {
       "number": 73,
       "module": 9,
+      "built": true,
       "title": "Package: spatie/laravel-activitylog — who changed what",
-      "built": false,
+      "goal": "Record who changed what, with old and new values: spatie/laravel-activitylog watches the Deal model and the feed shows causer, event and every changed field.",
+      "flow": "edit a deal → LogsActivity trait writes activity_log (causer = logged-in user or guest) → GET /api/activities → Vue timeline with old → new",
+      "files": [
+        {
+          "file": "app/Models/Deal.php",
+          "note": "The trait that logs create/update/delete automatically.",
+          "find": "use LogsActivity; // level 73: created / updated / deleted are written to activity_log",
+          "show": 1
+        },
+        {
+          "file": "app/Models/Deal.php",
+          "note": "Watched columns only; unchanged saves and reordering stay quiet.",
+          "find": "->logOnly(['title', 'price', 'active', 'airline_id'])",
+          "show": 3
+        },
+        {
+          "file": "app/Http/Controllers/Api/DealTagController.php",
+          "note": "Pivot changes are not model changes, so log them by hand.",
+          "find": "->log('Deal tags updated');",
+          "show": 1
+        },
+        {
+          "file": "app/Http/Controllers/Api/ActivityController.php",
+          "note": "Newest 50, causer eager-loaded, guest = null.",
+          "find": "'causer' => $activity->causer?->name,      // null = a guest did it",
+          "show": 1
+        },
+        {
+          "file": "resources/js/levels/Level73.vue",
+          "note": "The timeline: event badge, causer, old → new per field.",
+          "find": "data-test=\"activity-feed\"",
+          "show": 2
+        }
+      ],
+      "challenge": "Log in as editor@lab.test (level 47), edit a deal here, and find your name as causer. Then delete a deal in level 16 — what does its last feed entry show?",
       "package": {
-        "name": "spatie/laravel-activitylog"
+        "name": "spatie/laravel-activitylog",
+        "side": "composer",
+        "install": "composer require spatie/laravel-activitylog && php artisan vendor:publish --provider=\"Spatie\\Activitylog\\ActivitylogServiceProvider\" --tag=\"activitylog-config\" --tag=\"activitylog-migrations\" && php artisan migrate"
       }
     },
     {

@@ -6,10 +6,14 @@
  * Tip: `php artisan route:list --path=api` shows them all.
  */
 
+use App\Http\Controllers\Api\ActivityController;
+use App\Http\Controllers\Api\AirlineController;
 use App\Http\Controllers\Api\Auth\AuthController;
 use App\Http\Controllers\Api\AuthLabStatusController;
 use App\Http\Controllers\Api\DealController;
 use App\Http\Controllers\Api\DealMediaController;
+use App\Http\Controllers\Api\DealOrderController;
+use App\Http\Controllers\Api\DealTagController;
 use App\Http\Controllers\Api\LabStatsController;
 use App\Http\Controllers\Api\LevelController;
 use App\Http\Controllers\Api\OwnedDealController;
@@ -48,6 +52,16 @@ Route::delete('/uploads', [UploadController::class, 'destroy']);                
 Route::get('/deals/{deal}/media', [DealMediaController::class, 'index']);                              // level 66: medialibrary
 Route::post('/deals/{deal}/media', [DealMediaController::class, 'store'])->middleware('throttle:30,1');
 Route::delete('/deals/{deal}/media/{media}', [DealMediaController::class, 'destroy'])->whereNumber('media');
+
+// ---------- Module 9: relationships (open like levels 1–44, lab deals only) ----------
+Route::get('/airlines', [AirlineController::class, 'index']);                    // level 67: airline has many deals (+ 69 select)
+Route::get('/eager-loading-demo', [AirlineController::class, 'eagerDemo']);      // level 68: lazy N+1 vs with(), query counts
+Route::get('/relationship-counts', [AirlineController::class, 'counts']);        // level 71: withCount, sorted by count
+Route::get('/deals/{deal}/tags', [DealTagController::class, 'index']);           // level 70: deal + tags + pivot data
+Route::put('/deals/{deal}/tags', [DealTagController::class, 'update']);          // level 70: sync() attach/detach/pivot
+Route::get('/deal-order', [DealOrderController::class, 'index']);                // level 72: deals in saved drag order
+Route::put('/deal-order', [DealOrderController::class, 'update']);               // level 72: save the new order
+Route::get('/activities', [ActivityController::class, 'index']);                 // level 73: who changed what
 
 // ---------- Module 6: login, roles and permissions ----------
 

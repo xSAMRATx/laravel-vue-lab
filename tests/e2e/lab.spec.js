@@ -14,7 +14,9 @@ test('levels page shows all 12 modules and the progress text', async ({ page }) 
     await expect(page.getByRole('link', { name: '1 Your first component' })).toBeVisible();
     await expect(page.getByRole('link', { name: '45 Install Sanctum for an SPA' })).toBeVisible();
     await expect(page.getByRole('link', { name: '56 Laravel pagination: page buttons and "load more"' })).toBeVisible();
-    await expect(page.getByText('Upload a file with FormData and a progress bar · soon')).toBeVisible();
+    await expect(page.getByRole('link', { name: '62 Upload a file with FormData and a progress bar' })).toBeVisible();
+    await expect(page.getByRole('link', { name: '67 One-to-many: airline has many deals' })).toBeVisible();
+    await expect(page.getByText('Your first queued job and the queue worker (database driver) · soon')).toBeVisible();
 });
 
 test('mark done updates the progress and survives a reload', async ({ page }) => {

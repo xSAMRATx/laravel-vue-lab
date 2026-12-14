@@ -104,7 +104,8 @@ test('level 65: Intervention makes a 300px thumbnail', async ({ page }) => {
 
 test('level 66: photo attached to a deal survives reload, then delete', async ({ page }) => {
     await page.goto('/levels/66');
-    await expect(page.getByTestId('media-deal').locator('option')).toHaveCount(5); // deals loaded, first one chosen
+    // Deals loaded (5 seeded + any earlier specs created in the shared test DB), first one chosen.
+    await expect.poll(async () => page.getByTestId('media-deal').locator('option').count()).toBeGreaterThanOrEqual(5);
     await expect(page.getByTestId('media-count')).toContainText('0 photo(s)');
 
     const jpeg = await makeJpeg(page, 900, 600);
