@@ -145,7 +145,7 @@ Levels 92–99 teach testing with this lab's own real tests as the examples; lev
 - **Pest version:** Pest 3, because Pest 4 needs PHP 8.3 and the lab supports PHP 8.2 (XAMPP). Pest 3 holds PHPUnit at 11.5.56 — Composer knows about the conflict, so don't force-upgrade PHPUnit.
 - **Larastan (96):** `composer analyse` runs static analysis at level 5 and passes clean. Seven package-type findings are accepted in `phpstan-baseline.neon`, each with its reason.
 - **Vitest (97–98):** `npm run test:unit` tests Vue components and Pinia stores (axios mocked) in jsdom — no Laravel needed.
-- **Playwright + CI (99):** `npm run test:e2e` drives a real browser; `.github/workflows/tests.yml` runs PHP tests, Larastan, Vitest, the build and Playwright (Chromium) on GitHub on every push and pull request. Watch it in the repo's **Actions** tab.
+- **Playwright + CI (99):** `npm run test:e2e` drives a real browser; the workflow is ready in `docs/github-actions-tests.yml` — copy it to `.github/workflows/tests.yml` and push it yourself (the assistant's GitHub token has no workflow scope, so it cannot create that file; the header of the file has the exact commands). From then on GitHub Actions runs PHP tests, Larastan, Vitest, the build and Playwright (Chromium) on every push and pull request; watch it in the repo's **Actions** tab.
 - **Final project (100):** the wishlist needs its table — `php artisan migrate` (one new table, `deal_favourites`; your progress, deals and users are kept). No seed needed.
 
 **Why progress stays open:** "Mark done" (`/api/progress`) and levels 1–44 work without logging in, so nothing earlier breaks. Progress is one shared list for the whole lab (it's your own PC), not per user.
@@ -308,7 +308,7 @@ tests/
 phpstan.neon                 Larastan settings, level 5 (level 96)
 phpstan-baseline.neon        accepted Larastan findings, each explained (level 96)
 vitest.config.js             Vitest + jsdom settings (levels 97-98)
-.github/workflows/tests.yml  GitHub Actions CI: all test layers on push/PR (level 99)
+docs/github-actions-tests.yml  GitHub Actions CI, ready to copy to .github/workflows/tests.yml (level 99)
 ```
 
 ### Adding a level later
@@ -445,7 +445,7 @@ npm run test:e2e        # Playwright: Chromium, Firefox and a phone screen (leve
 
 The browser tests use their own database (`database/e2e.sqlite`), so your progress is safe. They run the same in Git Bash, Windows cmd, PowerShell and Linux.
 
-**CI:** `.github/workflows/tests.yml` runs all of the above on GitHub Actions on every push and pull request (PHP 8.2 + Node 22; Playwright on Chromium only, for speed). A green check on your commit means every layer passed on a clean machine; a red X links to the failing step's log. You can add a status badge to your fork's README from the repo's Actions tab (… → Create status badge).
+**CI:** copy `docs/github-actions-tests.yml` to `.github/workflows/tests.yml` and push (one-time; see the file header for why and the exact commands). Then GitHub Actions runs all of the above on every push and pull request (PHP 8.2 + Node 22; Playwright on Chromium only, for speed). A green check on your commit means every layer passed on a clean machine; a red X links to the failing step's log. You can add a status badge to your fork's README from the repo's Actions tab (… → Create status badge).
 
 ## License
 
