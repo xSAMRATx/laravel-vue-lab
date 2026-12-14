@@ -54,7 +54,7 @@ test('dark mode: "System" follows the computer setting', async ({ page }) => {
 
 for (const theme of ['light', 'dark']) {
     test(`${theme} mode: no sideways scroll and no code scroll boxes`, async ({ page, request, isMobile }) => {
-        test.setTimeout(180_000);
+        test.setTimeout(300_000); // phones loop over all 100 built levels
         await useTheme(page, theme);
         const { levels } = await (await request.get('/api/levels')).json();
         const numbers = isMobile ? levels.filter((l) => l.built).map((l) => l.number) : sample;

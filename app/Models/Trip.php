@@ -11,8 +11,10 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
 use Laravel\Scout\Searchable;
 
+/** @property Carbon|null $departs_on Larastan (level 96): the 'date' cast below, stated for static analysis. */
 class Trip extends Model
 {
     // Level 61: Laravel Scout. Adds Trip::search('bang'). With the "database" driver there is

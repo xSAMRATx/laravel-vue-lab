@@ -57,6 +57,7 @@ class User extends Authenticatable
     }
 
     // One user owns many deals (deals.user_id). Used by level 51: $request->user()->deals()->create(...)
+    /** @return HasMany<Deal, $this> */
     public function deals(): HasMany
     {
         return $this->hasMany(Deal::class);

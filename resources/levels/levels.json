@@ -3292,68 +3292,295 @@
     {
       "number": 92,
       "module": 12,
+      "built": true,
       "title": "Your first PHPUnit feature test",
-      "built": false
+      "goal": "A feature test boots Laravel and sends a fake HTTP request like axios, against a throwaway in-memory database. Arrange with a factory, act with one request, assert the response and the database. Run: php artisan test --filter=Level92FirstTest.",
+      "flow": "Deal::factory()->create() → getJson('/api/deals') → assertOk/assertJsonPath → assertDatabaseHas",
+      "files": [
+        {
+          "file": "tests/Feature/Level92FirstTest.php",
+          "note": "The whole lesson, written slowly: Arrange → Act → Assert.",
+          "find": "use RefreshDatabase; // fresh empty database for every test",
+          "show": 1
+        },
+        {
+          "file": "phpunit.xml",
+          "note": "Tests get their own settings: in-memory SQLite, array mail/cache, sync queue.",
+          "find": "<env name=\"DB_DATABASE\" value=\":memory:\"/>",
+          "show": 1
+        },
+        {
+          "file": "resources/js/levels/Level92.vue",
+          "note": "This page: real test code + run command + checklist.",
+          "find": "prefix=\"level92\"",
+          "show": 1
+        }
+      ],
+      "challenge": "Change the expected price in Level92FirstTest to a wrong number and run it: read the failure like a story. Then undo. Which assertion told you the most?"
     },
     {
       "number": 93,
       "module": 12,
+      "built": true,
       "title": "Test validation (422) and policies",
-      "built": false
+      "goal": "Test the unhappy paths: bad input gets 422 with an error per field and saves nothing; a guest gets 401; the wrong owner gets 403 from DealPolicy and the deal stays untouched. Hiding a button in Vue protects nothing — only the server's 403 does.",
+      "flow": "postJson bad input → 422 + assertDatabaseCount → actingAs(viewer) → putJson someone else's deal → 403",
+      "files": [
+        {
+          "file": "tests/Feature/Level93ValidationPolicyTest.php",
+          "note": "422, 401 and 403, each with a database check behind it.",
+          "find": "->assertForbidden();",
+          "show": 1
+        },
+        {
+          "file": "app/Policies/DealPolicy.php",
+          "note": "The rule being tested: who may update a deal (level 51).",
+          "find": "public function update(User $user, Deal $deal): bool",
+          "show": 1
+        },
+        {
+          "file": "resources/js/levels/Level93.vue",
+          "note": "This page: the refusal tests, explained.",
+          "find": "prefix=\"level93\"",
+          "show": 1
+        }
+      ],
+      "challenge": "Temporarily make DealPolicy::update return true for everyone and run the test: watch it catch you. Undo. What real bug would this test have prevented in amakeDaako?"
     },
     {
       "number": 94,
       "module": 12,
+      "built": true,
       "title": "Fake mail, queues and notifications",
-      "built": false
+      "goal": "A test must never send a real email, wait for a worker, or notify a real person. Mail::fake(), Queue::fake() and Notification::fake() record what would have happened; then you assert on the recording — recipient, content, job class.",
+      "flow": "Mail::fake() → postJson('/api/mail/demo') → Mail::assertQueued(DealReportMail::class, callback)",
+      "files": [
+        {
+          "file": "tests/Feature/Level94FakesTest.php",
+          "note": "All three fakes against this lab's real endpoints (levels 74-78).",
+          "find": "Mail::assertQueued(DealReportMail::class",
+          "show": 1
+        },
+        {
+          "file": "resources/js/levels/Level94.vue",
+          "note": "This page: why fakes, and the mock-the-boundary rule.",
+          "find": "prefix=\"level94\"",
+          "show": 1
+        }
+      ],
+      "challenge": "Remove Mail::fake() once and run: which assertion fails, and why does phpunit.xml's array mailer still keep the test safe?"
     },
     {
       "number": 95,
       "module": 12,
+      "built": true,
       "title": "Package: Pest — nicer PHP tests",
-      "built": false,
+      "goal": "Pest is a nicer syntax on top of PHPUnit, not a replacement: no class, no test_ prefix, expect() reads like a sentence, datasets run one body over many inputs. Class tests and Pest files run together. This lab uses Pest 3 because Pest 4 needs PHP 8.3 and the lab supports PHP 8.2; Pest 3 holds PHPUnit at 11.5.56.",
+      "flow": "tests/Pest.php uses(TestCase)->in('Feature') → test('...', fn) → vendor/bin/pest or php artisan test",
+      "files": [
+        {
+          "file": "tests/Pest.php",
+          "note": "One line of setup: Pest tests get our TestCase, so $this is Laravel.",
+          "find": "uses(TestCase::class)->in('Feature');",
+          "show": 1
+        },
+        {
+          "file": "tests/Feature/PestDealsTest.php",
+          "note": "Level 92's tests in Pest syntax, plus a validation dataset.",
+          "find": "})->with([",
+          "show": 1
+        },
+        {
+          "file": "resources/js/levels/Level95.vue",
+          "note": "This page: Pest vs PHPUnit, side by side in words.",
+          "find": "prefix=\"level95\"",
+          "show": 1
+        }
+      ],
+      "challenge": "Add one dataset row (a negative price) to PestDealsTest and run vendor/bin/pest. Then rewrite one class test from DealApiTest in Pest style in a scratch file — which reads better to you?",
       "package": {
-        "name": "pestphp/pest"
+        "name": "pestphp/pest + pestphp/pest-plugin-laravel",
+        "side": "composer",
+        "install": "composer require pestphp/pest pestphp/pest-plugin-laravel --dev"
       }
     },
     {
       "number": 96,
       "module": 12,
+      "built": true,
       "title": "Package: Larastan — find bugs without running code",
-      "built": false,
+      "goal": "Larastan (PHPStan + Laravel knowledge) reads app/ without running it and reports likely bugs: missing methods, wrong types, impossible null checks. This lab runs level 5 of 10 and passes clean; 7 package-type findings are baselined with reasons. Run: composer analyse.",
+      "flow": "composer analyse → phpstan.neon (level 5, paths: app) → errors or [OK] No errors",
+      "files": [
+        {
+          "file": "phpstan.neon",
+          "note": "Strictness, paths, and where the baseline lives.",
+          "find": "    level: 5",
+          "show": 1
+        },
+        {
+          "file": "phpstan-baseline.neon",
+          "note": "Accepted existing findings, each explained: shrink, never grow silently.",
+          "find": "# phpstan-baseline.neon — known findings Larastan may ignore (level 96).",
+          "show": 1
+        },
+        {
+          "file": "app/Http/Resources/DealResource.php",
+          "note": "A real fix from the first run: @mixin tells Larastan $this reads the Deal.",
+          "find": "/** @mixin Deal",
+          "show": 1
+        },
+        {
+          "file": "resources/js/levels/Level96.vue",
+          "note": "This page: what static analysis catches that tests miss.",
+          "find": "prefix=\"level96\"",
+          "show": 1
+        }
+      ],
+      "challenge": "Call $deal->nonexistent() in a controller and run composer analyse: Larastan catches it without running the app. Undo. Then raise level to 6 in phpstan.neon — what new homework appears? (Put it back to 5.)",
       "package": {
-        "name": "larastan/larastan"
+        "name": "larastan/larastan",
+        "side": "composer",
+        "install": "composer require larastan/larastan --dev"
       }
     },
     {
       "number": 97,
       "module": 12,
+      "built": true,
       "title": "Package: Vitest + Vue Test Utils — test a Vue component",
-      "built": false,
+      "goal": "Vitest + Vue Test Utils mount a component into jsdom (a fake browser DOM) and assert what a user sees: slot text, classes from props, clicks reaching the parent. No Laravel, no real browser — milliseconds per test. Run: npm run test:unit.",
+      "flow": "mount(BaseButton, {props, slots}) → wrapper.text()/classes() → trigger('click') → emitted",
+      "files": [
+        {
+          "file": "vitest.config.js",
+          "note": "Separate from vite.config.js: tests need only the Vue plugin + jsdom.",
+          "find": "environment: 'jsdom',",
+          "show": 1
+        },
+        {
+          "file": "tests/unit/base-components.spec.js",
+          "note": "BaseButton and BaseBadge (level 36) under test.",
+          "find": "const wrapper = mount(BaseButton, {",
+          "show": 1
+        },
+        {
+          "file": "resources/js/levels/Level97.vue",
+          "note": "This page: mounting a component in a test.",
+          "find": "prefix=\"level97\"",
+          "show": 1
+        }
+      ],
+      "challenge": "Change BaseButton's default variant to 'secondary' and run npm run test:unit: which test fails and why is that good? Undo, then add your own BaseBadge assertion.",
       "package": {
-        "name": "vitest + @vue/test-utils"
+        "name": "vitest + @vue/test-utils + jsdom",
+        "side": "npm",
+        "install": "npm install -D vitest @vue/test-utils jsdom"
       }
     },
     {
       "number": 98,
       "module": 12,
+      "built": true,
       "title": "Test a Pinia store and mock axios",
-      "built": false
+      "goal": "Test Pinia stores directly: fresh Pinia per test, call actions, assert state and getters. For the deals store, vi.mock('axios') replaces the network with a fake you control — and counting axios calls proves the level-30 cache works.",
+      "flow": "setActivePinia(createPinia()) → axios.get.mockResolvedValue(...) → deals.fetch() → expect(axios.get).toHaveBeenCalledTimes(1)",
+      "files": [
+        {
+          "file": "tests/unit/stores.spec.js",
+          "note": "Counter, cart, and deals with mocked axios.",
+          "find": "vi.mock('axios');",
+          "show": 1
+        },
+        {
+          "file": "resources/js/stores/deals.js",
+          "note": "The store under test: fetch once, cache, force to refetch.",
+          "find": "async function fetch(force = false) {",
+          "show": 1
+        },
+        {
+          "file": "resources/js/levels/Level98.vue",
+          "note": "This page: mock the boundary, never your own code.",
+          "find": "prefix=\"level98\"",
+          "show": 1
+        }
+      ],
+      "challenge": "Make the axios mock return an empty list: what does deals.cheapest become, and which line of the store decides that? Add a test that proves it."
     },
     {
       "number": 99,
       "module": 12,
+      "built": true,
       "title": "Package: Playwright — full flows in a real browser, run on GitHub Actions",
-      "built": false,
+      "goal": "Playwright drives a real browser (Chromium, Firefox, a phone screen) through full flows, using data-test attributes, against its own e2e database. GitHub Actions (.github/workflows/tests.yml) runs PHP tests, Larastan, Vitest, the build and Playwright-Chromium on every push and pull request.",
+      "flow": "page.goto('/levels/100') → getByTestId('wishlist-add').click() → expect(list).toContainText(...) → CI repeats it on GitHub",
+      "files": [
+        {
+          "file": "playwright.config.js",
+          "note": "Own database, own port, data-test as the test id.",
+          "find": "testDir: 'tests/e2e',",
+          "show": 1
+        },
+        {
+          "file": "tests/e2e/testing.spec.js",
+          "note": "Module 12's own browser tests, including the wishlist flow.",
+          "find": "test('level 100: save a deal to the wishlist and remove it'",
+          "show": 1
+        },
+        {
+          "file": ".github/workflows/tests.yml",
+          "note": "CI: PHP 8.2 + Node 22, all four test layers, Chromium only for speed.",
+          "find": "name: Tests",
+          "show": 1
+        },
+        {
+          "file": "resources/js/levels/Level99.vue",
+          "note": "This page: browser tests and the CI safety net.",
+          "find": "prefix=\"level99\"",
+          "show": 1
+        }
+      ],
+      "challenge": "Run npm run test:e2e -- --project=chromium tests/e2e/testing.spec.js, then break a data-test name in Level100.vue and watch Playwright fail with a screenshot in test-results/. Undo. After pushing, find the run in GitHub's Actions tab.",
       "package": {
-        "name": "@playwright/test"
+        "name": "@playwright/test",
+        "side": "npm",
+        "install": "npm install -D @playwright/test"
       }
     },
     {
       "number": 100,
       "module": 12,
+      "built": true,
       "title": "Final project: build a feature end to end",
-      "built": false
+      "goal": "Final project 🎉 A deal wishlist built end to end with only earlier levels: migration (unique deal_id, cascade delete) → model + relationship → validation 422 → API Resource → Vue page → PHPUnit and Playwright tests. Then the checklist: build your own variant (trip notes, price alerts…) the same way, with user_id ownership.",
+      "flow": "POST /api/favourites {deal_id, note} → validate → updateOrCreate → FavouriteResource → wishlist panel (survives reload)",
+      "files": [
+        {
+          "file": "database/migrations/2026_12_14_160000_create_deal_favourites_table.php",
+          "note": "The table: unique deal_id, optional note, cascade delete.",
+          "find": "$table->foreignId('deal_id')->unique()->constrained()->cascadeOnDelete();",
+          "show": 1
+        },
+        {
+          "file": "app/Http/Controllers/Api/FavouriteController.php",
+          "note": "Three small methods: index, store (201/200), destroy (204).",
+          "find": "$favourite = DealFavourite::updateOrCreate(",
+          "show": 1
+        },
+        {
+          "file": "resources/js/levels/Level100.vue",
+          "note": "The demo + your build-your-own checklist.",
+          "find": "data-test=\"wishlist-note\"",
+          "show": 1
+        },
+        {
+          "file": "tests/Feature/FavouriteApiTest.php",
+          "note": "Happy path, 422, favourite-twice, delete-twice, cascade.",
+          "find": "public function test_saving_a_deal_answers_201_and_lists_it_with_its_deal(): void",
+          "show": 1
+        }
+      ],
+      "challenge": "Build your variant from the checklist on this page: pick one small feature, migration first, tests before 'done', and add user_id so each user has their own. When php artisan test, composer analyse and npm run test:unit are all green — you have shipped it. 🎉"
     }
   ]
 }

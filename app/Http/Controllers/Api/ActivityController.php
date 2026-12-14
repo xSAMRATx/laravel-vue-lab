@@ -30,7 +30,7 @@ class ActivityController extends Controller
                 'description' => $activity->description,   // e.g. "Deal updated"
                 'causer' => $activity->causer?->name,      // null = a guest did it
                 // The deal may be deleted by now; its last title is still in the properties.
-                'deal_title' => $activity->subject?->title ?? $activity->properties['old']['title'] ?? $activity->properties['attributes']['title'] ?? null,
+                'deal_title' => $activity->subject->title ?? $activity->properties['old']['title'] ?? $activity->properties['attributes']['title'] ?? null,
                 'changes' => $this->changes($activity),
                 'tags' => $activity->properties['tags'] ?? null, // from the manual level 70 log
                 'created_at' => $activity->created_at?->toIso8601String(),

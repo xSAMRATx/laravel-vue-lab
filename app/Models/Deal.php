@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
 use Spatie\MediaLibrary\HasMedia;
@@ -57,13 +58,23 @@ class Deal extends Model implements HasMedia
     }
 
     // The owner (level 51). null for the old sample "lab deals".
+    /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    // Level 100: this deal's wishlist entry, if saved (hasOne, because
+    // deal_favourites.deal_id is unique). $deal->favourite is null when unsaved.
+    /** @return HasOne<DealFavourite, $this> */
+    public function favourite(): HasOne
+    {
+        return $this->hasOne(DealFavourite::class);
+    }
+
     // Level 67: belongsTo is the other side of Airline::deals() (hasMany).
     // $deal->airline runs: SELECT * FROM airlines WHERE id = deals.airline_id
+    /** @return BelongsTo<Airline, $this> */
     public function airline(): BelongsTo
     {
         return $this->belongsTo(Airline::class);
@@ -71,6 +82,7 @@ class Deal extends Model implements HasMedia
 
     // Level 70: many-to-many through the deal_tag pivot.
     // withPivot('is_featured') makes $tag->pivot->is_featured available in PHP and JSON.
+    /** @return BelongsToMany<Tag, $this> */
     public function tags(): BelongsToMany
     {
         return $this->belongsToMany(Tag::class)->withPivot('is_featured')->withTimestamps();

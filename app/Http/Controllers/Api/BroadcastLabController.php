@@ -52,7 +52,7 @@ class BroadcastLabController extends Controller
         $event = new LabMessage(
             id: (string) Str::uuid(),
             message: $validated['message'],
-            sender: $user?->name ?? 'Guest',
+            sender: $user->name ?? 'Guest', // ?? covers a null $user too
             scope: $validated['scope'],
             userId: $user?->id,
         );

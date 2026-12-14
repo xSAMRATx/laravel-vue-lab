@@ -17,6 +17,7 @@ class Airline extends Model
 
     // Level 67: hasMany = "look in deals.airline_id for my id".
     // $airline->deals runs: SELECT * FROM deals WHERE airline_id = ?
+    /** @return HasMany<Deal, $this> */
     public function deals(): HasMany
     {
         return $this->hasMany(Deal::class);
