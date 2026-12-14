@@ -4,6 +4,8 @@
  * Deal model — the PHP side of one row in the "deals" table.
  * Flow: DealController asks this model for data → Eloquent writes the SQL → DealResource turns it into JSON.
  * Level 66 adds spatie/laravel-medialibrary: a deal can have photos attached (see the bottom of this file).
+ * Module 9 adds relationships: a deal belongs to an airline (67), has many tags (70),
+ * and level 73 logs every change with spatie/laravel-activitylog.
  */
 
 namespace App\Models;
@@ -11,6 +13,9 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Spatie\Activitylog\LogOptions;
+use Spatie\Activitylog\Traits\LogsActivity;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
@@ -20,9 +25,10 @@ class Deal extends Model implements HasMedia
 {
     use HasFactory;
     use InteractsWithMedia;
+    use LogsActivity; // level 73: created / updated / deleted are written to activity_log
 
     // Only these columns may be filled from a request (protects against "mass assignment").
-    protected $fillable = ['title', 'price', 'active'];
+    protected $fillable = ['title', 'price', 'active', 'airline_id']; // airline_id: the parent chosen in level 69
 
     // Default values for NEW models. The database also has a default, but without this line
     // a freshly created deal would send "active": null in the JSON until it's reloaded.
@@ -34,6 +40,8 @@ class Deal extends Model implements HasMedia
         return [
             'price' => 'integer',
             'active' => 'boolean',
+            'airline_id' => 'integer',
+            'sort_order' => 'integer', // level 72 drag position (set by DealOrderController, not mass-assigned)
         ];
     }
 
@@ -41,6 +49,32 @@ class Deal extends Model implements HasMedia
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    // Level 67: belongsTo is the other side of Airline::deals() (hasMany).
+    // $deal->airline runs: SELECT * FROM airlines WHERE id = deals.airline_id
+    public function airline(): BelongsTo
+    {
+        return $this->belongsTo(Airline::class);
+    }
+
+    // Level 70: many-to-many through the deal_tag pivot.
+    // withPivot('is_featured') makes $tag->pivot->is_featured available in PHP and JSON.
+    public function tags(): BelongsToMany
+    {
+        return $this->belongsToMany(Tag::class)->withPivot('is_featured')->withTimestamps();
+    }
+
+    // Level 73: what spatie/laravel-activitylog records for every deal change.
+    // logOnly = watch these columns; logOnlyDirty = skip saves that changed nothing watched
+    // (so level 72 reordering sort_order does not spam the feed).
+    public function getActivitylogOptions(): LogOptions
+    {
+        return LogOptions::defaults()
+            ->logOnly(['title', 'price', 'active', 'airline_id'])
+            ->logOnlyDirty()
+            ->dontSubmitEmptyLogs()
+            ->setDescriptionForEvent(fn (string $event) => "Deal {$event}");
     }
 
     // Level 66: the named groups of files a deal can have. One model, many collections:

@@ -5,8 +5,10 @@
  * Run with: php artisan migrate --seed   (only on a fresh lab database)
  * Already have a lab database? Add just the module 6 demo users with:
  *     php artisan db:seed --class=AuthLabSeeder
- * …and the module 7 trips with:
+ * …the module 7 trips with:
  *     php artisan db:seed --class=ListLabSeeder
+ * …and the module 9 airlines/tags with:
+ *     php artisan db:seed --class=RelationshipLabSeeder
  */
 
 namespace Database\Seeders;
@@ -36,5 +38,8 @@ class DatabaseSeeder extends Seeder
 
         // Module 7: 60 trips for the list levels
         $this->call(ListLabSeeder::class);
+
+        // Module 9: airlines, tags, and links from the sample deals to both
+        $this->call(RelationshipLabSeeder::class);
     }
 }

@@ -23,7 +23,8 @@ class DealController extends Controller
     // GET /api/deals → list of deals (newest first)
     public function index()
     {
-        $deals = Deal::query()->whereNull('user_id')->latest('id')->limit(50)->get(); // limit for now; real pagination is module 7
+        // with('airline') = eager loading (level 68): one extra query, not one per deal.
+        $deals = Deal::query()->whereNull('user_id')->with('airline:id,name')->latest('id')->limit(50)->get();
 
         return DealResource::collection($deals);
     }
@@ -34,7 +35,8 @@ class DealController extends Controller
     {
         $this->onlyLabDeals($deal);
 
-        return new DealResource($deal);
+        // One deal with its parent and tags nested inside (levels 67 and 70).
+        return new DealResource($deal->load(['airline:id,name', 'tags']));
     }
 
     // POST /api/deals → create. StoreDealRequest validates first; if anything is wrong
@@ -43,7 +45,7 @@ class DealController extends Controller
     {
         $deal = Deal::create($request->validated());
 
-        return (new DealResource($deal))->response()->setStatusCode(201); // 201 = "Created"
+        return (new DealResource($deal->load('airline:id,name')))->response()->setStatusCode(201); // 201 = "Created"
     }
 
     // PUT /api/deals/{deal} → update an existing deal.
@@ -53,7 +55,7 @@ class DealController extends Controller
 
         $deal->update($request->validated());
 
-        return new DealResource($deal);
+        return new DealResource($deal->load('airline:id,name'));
     }
 
     // DELETE /api/deals/{deal} → delete. 204 = "done, nothing to send back".

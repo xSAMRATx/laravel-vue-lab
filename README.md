@@ -7,12 +7,12 @@ Learn **Vue 3 inside a Laravel project**, the setup where Vue lives in `resource
 - Every level has a **live demo** and a **"How this works"** box. The box lists the files the level runs through, in order, with real `file:line` links: a normal **click** opens that exact line in VS Code. (Ctrl+click is only for `file:line` text in the VS Code terminal; in the browser it just opens a background tab. Firefox may ask "Open Visual Studio Code?" the first time. If you Ctrl+click or middle-click anyway, the lab opens the link for you and shows a one-time tip.) You also get the demo's full source and a small **"Try it"** challenge.
 - **Mark done** saves your progress in the database. The bar at the top has one cell per level.
 
-**Levels 1–66 are built** (modules 1–8, including 13 package levels). The rest are planned below and show as "soon" in the app.
+**Levels 1–73 are built** (modules 1–9, including 15 package levels). The rest are planned below and show as "soon" in the app.
 
 - **Light / Dark / System** switch in the header (saved in your browser, no white flash on reload). The whole lab is styled with a small Tailwind v4 design system; see [Design system](#design-system-tailwind-v4) below.
 - **Old Vue vs new Vue:** [docs/VUE-OLD-VS-NEW.md](docs/VUE-OLD-VS-NEW.md) compares the Options API, Vuex and Vue 2 / Nuxt 2 with today's `<script setup>`, Pinia and Vite, using the same example both ways. Level 44 shows it live.
 
-Stack: Laravel 12 (PHP 8.2+), SQLite, Sanctum (SPA cookie login), spatie/laravel-permission, Intervention Image, spatie/laravel-medialibrary, Vue 3.5 with `<script setup>`, Vue Router 5, Pinia 4 (setup stores), axios, Tailwind CSS 4.3 and Vite 8. No starter kit, no Inertia.
+Stack: Laravel 12 (PHP 8.2+), SQLite, Sanctum (SPA cookie login), spatie/laravel-permission, Intervention Image, spatie/laravel-medialibrary, spatie/laravel-activitylog, Vue 3.5 with `<script setup>`, Vue Router 5, Pinia 4 (setup stores), axios, Tailwind CSS 4.3 and Vite 8. No starter kit, no Inertia.
 
 ---
 
@@ -102,18 +102,29 @@ php artisan storage:link   # once: public/storage → storage/app/public
 
 Uploads are open to guests like levels 1–44 (it's your own PC), but size-limited and throttled, and each demo can delete what it uploaded. Level 66 photos stay attached to their deal until you delete them in the demo.
 
+### Relationship levels (module 9): airlines and tags
+
+Levels 67–73 add `airlines` and `tags` tables, `deals.airline_id` (nullable, so old deals survive), the `deal_tag` pivot with `is_featured`, and `deals.sort_order` for drag-to-reorder. `php artisan migrate --seed` already sets it up. On an older copy, run this once (safe to run again; it fills gaps only and keeps your progress, users and your own deals):
+
+```bash
+php artisan db:seed --class=RelationshipLabSeeder
+```
+
+Level 72 uses **vuedraggable@next** — that is the Vue 3 build; plain `npm install vuedraggable` would give you the Vue 2 version. Level 73 logs every deal create/update/delete (guest edits show causer "Guest"; log in and your name appears).
+
 **Why progress stays open:** "Mark done" (`/api/progress`) and levels 1–44 work without logging in, so nothing earlier breaks. Progress is one shared list for the whole lab (it's your own PC), not per user.
 
 ### Updating an older copy
 
 ```bash
 git pull
-composer install                              # new packages (…, Scout, Intervention Image, medialibrary)
-npm install                                   # only if package.json changed
-php artisan migrate                           # adds the new tables (incl. medialibrary's media), keeps your progress
+composer install                              # new packages (…, Scout, Intervention Image, medialibrary, activitylog)
+npm install                                   # new packages (…, vuedraggable for level 72)
+php artisan migrate                           # adds the new tables (incl. media, airlines, tags, activity_log), keeps your progress
 php artisan storage:link                      # once, for the module 8 upload URLs (also set APP_URL=http://localhost:8000 in .env)
 php artisan db:seed --class=AuthLabSeeder     # the demo users and roles (safe to run again)
 php artisan db:seed --class=ListLabSeeder     # the 60 trips for levels 56–61 (safe to run again)
+php artisan db:seed --class=RelationshipLabSeeder  # airlines + tags for levels 67–73 (safe to run again)
 ```
 
 Don't use `migrate:fresh` for an update: it wipes your progress.
@@ -161,6 +172,10 @@ app/
     RoleController.php       roles table + user list (level 52)
     UploadController.php     file uploads + thumbnails (levels 62–65)
     DealMediaController.php  photos attached to a deal (level 66)
+    AirlineController.php    airlines + deals, eager-loading demo, withCount (levels 67, 68, 71)
+    DealTagController.php    many-to-many sync with pivot data (level 70)
+    DealOrderController.php  save the drag order (level 72)
+    ActivityController.php   who changed what (level 73)
   Http/Controllers/Auth/
     SocialController.php     Login with GitHub / Google (level 55)
     LevelController.php      GET /api/levels: the level list
@@ -171,12 +186,18 @@ app/
     RegisterRequest.php      sign-up rules (level 46)
     LoginRequest.php         login + rate limit (level 47)
     UploadImageRequest.php   image type/size rules → 422 (level 64)
+    SyncDealTagsRequest.php  tag ids + pivot rules (level 70)
+    ReorderDealsRequest.php  ordered ids, no duplicates (level 72)
   Policies/
     DealPolicy.php           who may edit / delete a deal (level 51)
   Http/Resources/
-    DealResource.php         the JSON shape of a deal (level 17)
+    DealResource.php         the JSON shape of a deal (level 17; airline/tags nested in module 9)
+    AirlineResource.php      airline + nested deals / deals_count (levels 67, 71)
+    TagResource.php          tag + pivot is_featured / deals_count (levels 70, 71)
   Models/
-    Deal.php                 owner user_id (level 51) + medialibrary photos/thumbs (level 66)
+    Deal.php                 owner user_id (51) + medialibrary photos (66) + airline/tags/activity log (module 9)
+    Airline.php              hasMany deals (level 67)
+    Tag.php                  belongsToMany deals through deal_tag (level 70)
     Trip.php                 the read-only list for module 7 (Scout's Searchable, a price scope)
     LevelProgress.php
     User.php                 HasRoles from spatie/laravel-permission (level 52)
@@ -191,7 +212,7 @@ resources/
     router.js                URL → page (module 3)
     App.vue                  header + <RouterView />
     pages/                   Home.vue, LevelPage.vue, Login.vue, NotFound.vue, demo/…
-    levels/                  Level01.vue … Level66.vue, one demo per level
+    levels/                  Level01.vue … Level73.vue, one demo per level
     components/              shared pieces + demo/ child components
     components/auth/         LoginForm, DemoLogin (switch user), UserMenu (header) — module 6
     components/base/         BaseButton, BaseCard, BaseInput, BaseBadge, BaseAlert, BaseModal (module 5)
@@ -212,6 +233,7 @@ routes/
 database/seeders/
   AuthLabSeeder.php          roles, permissions and the 3 demo users (safe to run again)
   ListLabSeeder.php          the 60 sample trips for module 7 (safe to run again)
+  RelationshipLabSeeder.php  airlines, tags and deal links for module 9 (safe to run again)
 tests/
   Feature/                   PHPUnit tests for every API endpoint + levels.json
   e2e/                       Playwright browser tests
@@ -237,7 +259,7 @@ tests/
 | 6 | 45–55 | Login, roles and permissions (Sanctum, policies, gates, spatie/laravel-permission, Socialite) | ✅ built |
 | 7 | 56–61 | Real-world lists (pagination, search, filter, sort in the URL) + spatie/laravel-query-builder, Scout | ✅ built |
 | 8 | 62–66 | File uploads and images (FormData, preview, validation) + Intervention Image, medialibrary | ✅ built |
-| 9 | 67–73 | Relationships (one-to-many, many-to-many) | planned |
+| 9 | 67–73 | Relationships (one-to-many, many-to-many) + vuedraggable, spatie/laravel-activitylog | ✅ built |
 | 10 | 74–82 | Queues, mail, notifications and real-time (Reverb) | planned |
 | 11 | 83–91 | Cache, scheduler, exports and UI extras | planned |
 | 12 | 92–100 | Testing and code quality | planned |
@@ -262,6 +284,8 @@ The planned levels were renumbered when module 5 was added. A few small planned 
 
 **Module 8 · File uploads and images:** 62 Upload a file with FormData and a progress bar · 63 Image preview before upload · 64 Validate type and size (both sides) · 65 📦 Intervention Image — resize and thumbnails · 66 📦 spatie/laravel-medialibrary — files attached to models
 
+**Module 9 · Relationships:** 67 One-to-many: airline has many deals · 68 Eager loading with `->with()` (check with Flow Tracer) · 69 Select a parent in a form · 70 Many-to-many with pivot data: deals and tags · 71 Counts with withCount · 72 📦 vuedraggable — drag to reorder, save the order · 73 📦 spatie/laravel-activitylog — who changed what
+
 ---
 
 ## Package map
@@ -283,8 +307,8 @@ Every package here is free and open source. They're all checked to work on **PHP
 | 61 ✅ | `laravel/scout` (database driver) | composer | search without an external service |
 | 65 ✅ | `intervention/image` | composer | resize, crop and make thumbnails (uses GD, which is on in XAMPP) |
 | 66 ✅ | `spatie/laravel-medialibrary` | composer | files and images attached to models |
-| 72 | `vuedraggable` | npm | drag-and-drop to reorder |
-| 73 | `spatie/laravel-activitylog` | composer | who changed what, and when |
+| 72 ✅ | `vuedraggable@next` | npm | drag-and-drop to reorder (the `@next` tag is the Vue 3 build; plain `vuedraggable` is Vue 2) |
+| 73 ✅ | `spatie/laravel-activitylog` | composer | who changed what, and when (old → new values, causer) |
 | 80 | `laravel/reverb` | composer | your own WebSocket server (runs on Windows; Linux is smoother) |
 | 81 | `laravel-echo` + `pusher-js` | npm | live updates in Vue |
 | 86–87 | `maatwebsite/excel` | composer | Excel/CSV export and import (needs the zip and gd PHP extensions: in XAMPP's php.ini make sure `extension=zip` and `extension=gd` are not commented out) |
