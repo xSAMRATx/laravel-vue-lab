@@ -11,7 +11,11 @@ use App\Http\Controllers\Api\AirlineController;
 use App\Http\Controllers\Api\Auth\AuthController;
 use App\Http\Controllers\Api\AuthLabStatusController;
 use App\Http\Controllers\Api\BroadcastLabController;
+use App\Http\Controllers\Api\CacheLabController;
+use App\Http\Controllers\Api\ChartLabController;
+use App\Http\Controllers\Api\ConsoleLabController;
 use App\Http\Controllers\Api\DealController;
+use App\Http\Controllers\Api\DealFileController;
 use App\Http\Controllers\Api\DealMediaController;
 use App\Http\Controllers\Api\DealOrderController;
 use App\Http\Controllers\Api\DealTagController;
@@ -22,8 +26,10 @@ use App\Http\Controllers\Api\MailLabController;
 use App\Http\Controllers\Api\NotificationLabController;
 use App\Http\Controllers\Api\OwnedDealController;
 use App\Http\Controllers\Api\ProgressController;
+use App\Http\Controllers\Api\PulseLabController;
 use App\Http\Controllers\Api\QueryBuilderTripController;
 use App\Http\Controllers\Api\QueueLabController;
+use App\Http\Controllers\Api\RateLabController;
 use App\Http\Controllers\Api\RoleController;
 use App\Http\Controllers\Api\ScoutTripController;
 use App\Http\Controllers\Api\TripController;
@@ -82,6 +88,21 @@ Route::get('/event-lab/handled', [EventLabController::class, 'handled']);
 Route::get('/broadcast-lab/status', [BroadcastLabController::class, 'status']);                   // levels 80-82
 Route::get('/broadcast-lab/messages', [BroadcastLabController::class, 'messages']);               // polling fallback
 Route::post('/broadcast-lab/message', [BroadcastLabController::class, 'store'])->middleware('throttle:60,1');
+
+// ---------- Module 11: cache, scheduler, exports and UI extras ----------
+// Downloads (86, 88) are plain <a href> links in Vue; only the import uploads a file.
+Route::get('/cache-lab/stats', [CacheLabController::class, 'index']);                    // level 83: hit/miss + ms
+Route::delete('/cache-lab/stats', [CacheLabController::class, 'destroy']);               // level 83: manual clear
+Route::get('/rate-lab/ping', [RateLabController::class, 'ping'])->middleware('throttle:lab-demo'); // level 84: 5/min, then 429
+Route::get('/console-lab/status', [ConsoleLabController::class, 'status']);              // level 85: last command run
+Route::post('/console-lab/run', [ConsoleLabController::class, 'run'])->middleware('throttle:10,1'); // level 85
+Route::get('/deals-export/xlsx', [DealFileController::class, 'exportXlsx']);             // level 86
+Route::get('/deals-export/csv', [DealFileController::class, 'exportCsv']);               // level 86
+Route::get('/deals-import/sample', [DealFileController::class, 'sample']);               // level 87: sample CSV
+Route::post('/deals-import', [DealFileController::class, 'import'])->middleware('throttle:10,1'); // level 87
+Route::get('/deals-pdf', [DealFileController::class, 'pdf']);                            // level 88 (?stream=1 to view)
+Route::get('/chart-lab/deals', [ChartLabController::class, 'deals']);                    // level 89: aggregates
+Route::get('/pulse-lab/status', [PulseLabController::class, 'status']);                  // level 91: honest status
 
 // ---------- Module 6: login, roles and permissions ----------
 

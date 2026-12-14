@@ -17,7 +17,8 @@ test('levels page shows all 12 modules and the progress text', async ({ page }) 
     await expect(page.getByRole('link', { name: '62 Upload a file with FormData and a progress bar' })).toBeVisible();
     await expect(page.getByRole('link', { name: '67 One-to-many: airline has many deals' })).toBeVisible();
     await expect(page.getByRole('link', { name: '74 Your first queued job' })).toBeVisible();
-    await expect(page.getByText('Cache a slow query and clear it when data changes · soon')).toBeVisible();
+    await expect(page.getByRole('link', { name: '83 Cache a slow query and clear it when data changes' })).toBeVisible();
+    await expect(page.getByText('Your first PHPUnit feature test · soon')).toBeVisible();
 });
 
 test('mark done updates the progress and survives a reload', async ({ page }) => {
