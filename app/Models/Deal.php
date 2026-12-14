@@ -10,6 +10,7 @@
 
 namespace App\Models;
 
+use App\Support\DealStats;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -29,6 +30,16 @@ class Deal extends Model implements HasMedia
 
     // Only these columns may be filled from a request (protects against "mass assignment").
     protected $fillable = ['title', 'price', 'active', 'airline_id']; // airline_id: the parent chosen in level 69
+
+    // Level 83: the cached deal stats (App\Support\DealStats) must never go stale.
+    // saved covers create + update; deleted covers delete. Putting the forget
+    // HERE means every path (CRUD levels, import level 87, seeders) clears it -
+    // no controller has to remember. This is the "observer" idea, inline.
+    protected static function booted(): void
+    {
+        static::saved(fn () => DealStats::forget());
+        static::deleted(fn () => DealStats::forget());
+    }
 
     // Default values for NEW models. The database also has a default, but without this line
     // a freshly created deal would send "active": null in the JSON until it's reloaded.

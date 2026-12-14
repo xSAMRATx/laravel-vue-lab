@@ -57,7 +57,7 @@ class LevelsTest extends TestCase
     {
         $packages = array_filter(Levels::all(), fn ($level) => $level['built'] && isset($level['package']));
 
-        $this->assertCount(17, $packages); // VueUse, Day.js, vee-validate + Zod, Debugbar, Telescope, TanStack Query, Sanctum, spatie/permission, Socialite, query-builder, Scout, Intervention Image, medialibrary, vuedraggable, activitylog, Reverb, Echo + pusher-js
+        $this->assertCount(23, $packages); // …Reverb, Echo + pusher-js, Excel (86+87), dompdf, vue-chartjs, vue-i18n, Pulse
         foreach ($packages as $level) {
             $this->assertNotEmpty($level['package']['install'], "Level {$level['number']} has no install line");
         }

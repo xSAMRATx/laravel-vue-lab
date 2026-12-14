@@ -2989,73 +2989,304 @@
     {
       "number": 83,
       "module": 11,
+      "built": true,
       "title": "Cache a slow query and clear it when data changes",
-      "built": false
+      "goal": "Cache::remember stores a slow aggregate for 60 seconds so repeat loads skip the queries; saving or deleting any deal forgets the key, so the numbers never go stale. Works with the database cache store on SQLite.",
+      "flow": "GET /api/cache-lab/stats → DealStats::cached() (miss: queries run, hit: stored value) → Deal::booted forgets the key on save/delete",
+      "files": [
+        {
+          "file": "app/Support/DealStats.php",
+          "note": "remember + TTL + the one shared key; the sleep only pretends the query is slow.",
+          "find": "Cache::remember(self::KEY, self::TTL_SECONDS",
+          "show": 1
+        },
+        {
+          "file": "app/Models/Deal.php",
+          "note": "Every save/delete forgets the cache - no controller has to remember.",
+          "find": "static::saved(fn () => DealStats::forget());",
+          "show": 1
+        },
+        {
+          "file": "app/Http/Controllers/Api/CacheLabController.php",
+          "note": "Hit/miss and milliseconds in the JSON; DELETE is the manual clear.",
+          "find": "'cached' => $cached, // false = miss",
+          "show": 1
+        },
+        {
+          "file": "resources/js/levels/Level83.vue",
+          "note": "Load (miss), load (hit), create a deal, load (miss again).",
+          "find": "data-test=\"cache-load\"",
+          "show": 1
+        }
+      ],
+      "challenge": "Change TTL_SECONDS to 5 and watch computed_at refresh by itself. Then think: which numbers in a real travel app are safe to cache for a minute, and which must never be stale?"
     },
     {
       "number": 84,
       "module": 11,
+      "built": true,
       "title": "Rate limiting an API",
-      "built": false
+      "goal": "A named rate limiter (5 calls/minute per IP) protects ONE demo endpoint; call 6 gets 429 with a Retry-After header the page counts down. The rest of the lab is not throttled. Level 47 did this by hand for login; middleware is the tidy API way.",
+      "flow": "AppServiceProvider RateLimiter::for('lab-demo') → routes/api.php throttle:lab-demo → 200 x5, then 429 + Retry-After before the controller runs",
+      "files": [
+        {
+          "file": "app/Providers/AppServiceProvider.php",
+          "note": "The named limiter: perMinute(5)->by(ip).",
+          "find": "RateLimiter::for('lab-demo'",
+          "show": 1
+        },
+        {
+          "file": "routes/api.php",
+          "note": "Attached to one route only.",
+          "find": "->middleware('throttle:lab-demo'); // level 84",
+          "show": 1
+        },
+        {
+          "file": "resources/js/levels/Level84.vue",
+          "note": "Reads X-RateLimit-Remaining and counts down Retry-After on 429.",
+          "find": "error.response.headers['retry-after']",
+          "show": 1
+        }
+      ],
+      "challenge": "Change the limiter to perMinute(2) and feel how strict it is. In a real API, when would you limit by user id instead of IP, and what breaks when many users share one office IP?"
     },
     {
       "number": 85,
       "module": 11,
+      "built": true,
       "title": "Artisan command + scheduler",
-      "built": false
+      "goal": "A custom Artisan command (lab:deals-report, with options) plus the Laravel 12 scheduler in routes/console.php. Laravel needs one outside trigger every minute: schedule:work locally, one cron line on Linux, Task Scheduler on Windows.",
+      "flow": "php artisan lab:deals-report (or the scheduler daily 08:00) → report + last run saved in cache → Level85.vue shows it",
+      "files": [
+        {
+          "file": "app/Console/Commands/DealsReportCommand.php",
+          "note": "Signature = name + options; read-only, so safe to run any time.",
+          "find": "protected $signature = 'lab:deals-report",
+          "show": 1
+        },
+        {
+          "file": "routes/console.php",
+          "note": "dailyAt + withoutOverlapping; header comment explains cron/Windows triggers.",
+          "find": "Schedule::command('lab:deals-report')->dailyAt('08:00')",
+          "show": 1
+        },
+        {
+          "file": "app/Http/Controllers/Api/ConsoleLabController.php",
+          "note": "The web window: last run + run-it-now via Artisan::call.",
+          "find": "Artisan::call('lab:deals-report');",
+          "show": 1
+        },
+        {
+          "file": "resources/js/levels/Level85.vue",
+          "note": "Run it, see output, read the scheduler setup notes.",
+          "find": "data-test=\"console-run\"",
+          "show": 1
+        }
+      ],
+      "challenge": "Change dailyAt('08:00') to everyMinute(), run php artisan schedule:work, and watch Last run update by itself. What real job in your travel app belongs on a schedule (cleanup? reports? reminders?)?"
     },
     {
       "number": 86,
       "module": 11,
+      "built": true,
       "title": "Package: Laravel Excel — export deals to Excel/CSV",
-      "built": false,
+      "goal": "maatwebsite/excel turns a collection into a downloadable spreadsheet: DealsExport answers rows (FromCollection), headings (WithHeadings) and row shape (WithMapping). The same class makes .xlsx and .csv. Needs the PHP zip and gd extensions.",
+      "flow": "Click download → GET /api/deals-export/xlsx → Excel::download(new DealsExport, 'deals.xlsx') → browser saves the file",
+      "files": [
+        {
+          "file": "app/Exports/DealsExport.php",
+          "note": "Three interfaces, three small methods.",
+          "find": "class DealsExport implements FromCollection, WithHeadings, WithMapping",
+          "show": 1
+        },
+        {
+          "file": "app/Http/Controllers/Api/DealFileController.php",
+          "note": "Excel::download does the rest; csv is the same class, another writer.",
+          "find": "return Excel::download(new DealsExport, 'deals.xlsx');",
+          "show": 1
+        },
+        {
+          "file": "resources/js/levels/Level86.vue",
+          "note": "Plain <a href> links - downloads are not axios calls.",
+          "find": "data-test=\"export-xlsx\"",
+          "show": 1
+        }
+      ],
+      "challenge": "Add a created month column to the export. Then export, edit a price in the spreadsheet, and import it back in level 87 - what happens to ids and duplicates?",
       "package": {
-        "name": "maatwebsite/excel"
+        "name": "maatwebsite/excel",
+        "side": "composer",
+        "install": "composer require maatwebsite/excel"
       }
     },
     {
       "number": 87,
       "module": 11,
+      "built": true,
       "title": "Import from Excel/CSV with validation",
-      "built": false,
+      "goal": "Import an Excel/CSV file with per-row validation: valid rows are saved (tagged 'imported', owned by nobody), invalid rows are skipped and reported with their row number. File type/size (1 MB) and row count (200) are capped first, like module 8 uploads.",
+      "flow": "FormData POST /api/deals-import → DealsImport (WithHeadingRow + WithValidation + SkipsOnFailure) → {imported, errors[]} → Vue lists both",
+      "files": [
+        {
+          "file": "app/Imports/DealsImport.php",
+          "note": "Heading row names columns; rules per row; failures collected, not fatal.",
+          "find": "class DealsImport implements SkipsOnFailure, ToModel",
+          "show": 1
+        },
+        {
+          "file": "app/Http/Controllers/Api/DealFileController.php",
+          "note": "Upload validation, row cap, one transaction, tag imported deals.",
+          "find": "'file' => ['required', 'file', 'mimes:xlsx,csv,txt', 'max:1024']",
+          "show": 1
+        },
+        {
+          "file": "resources/js/levels/Level87.vue",
+          "note": "Sample CSV (one broken row on purpose), upload, row errors shown.",
+          "find": "data-test=\"import-upload\"",
+          "show": 1
+        }
+      ],
+      "challenge": "Import the sample twice: duplicates appear. How would you prevent that (unique title? updateOrCreate?) - and when is all-or-nothing import better than skip-invalid-rows?",
       "package": {
-        "name": "maatwebsite/excel"
+        "name": "maatwebsite/excel",
+        "side": "composer",
+        "install": "composer require maatwebsite/excel"
       }
     },
     {
       "number": 88,
       "module": 11,
+      "built": true,
       "title": "Package: laravel-dompdf — download a PDF",
-      "built": false,
+      "goal": "barryvdh/laravel-dompdf renders a Blade view into a PDF: download() saves it, stream() opens it in the tab. dompdf is not a browser - plain HTML, inline CSS and tables; Bengali needs a registered Bengali font and shaping is limited.",
+      "flow": "GET /api/deals-pdf → Pdf::loadView('pdf.deals') → download('deals.pdf') (or ?stream=1 to view)",
+      "files": [
+        {
+          "file": "resources/views/pdf/deals.blade.php",
+          "note": "The PDF template: table + inline CSS only.",
+          "find": "<title>Lab deals</title>",
+          "show": 1
+        },
+        {
+          "file": "app/Http/Controllers/Api/DealFileController.php",
+          "note": "loadView, then download vs stream.",
+          "find": "$pdf = Pdf::loadView('pdf.deals'",
+          "show": 1
+        },
+        {
+          "file": "resources/js/levels/Level88.vue",
+          "note": "Two links: save the file, or view it inline.",
+          "find": "data-test=\"pdf-download\"",
+          "show": 1
+        }
+      ],
+      "challenge": "Add a total row (sum of prices) to the PDF. What would break if you pasted Tailwind classes into this Blade view, and why?",
       "package": {
-        "name": "barryvdh/laravel-dompdf"
+        "name": "barryvdh/laravel-dompdf",
+        "side": "composer",
+        "install": "composer require barryvdh/laravel-dompdf"
       }
     },
     {
       "number": 89,
       "module": 11,
+      "built": true,
       "title": "Package: vue-chartjs — a dashboard chart",
-      "built": false,
+      "goal": "vue-chartjs + chart.js draw a dashboard chart from API aggregates (deals per airline, average price, cheapest deals). Canvas ignores Tailwind, so colours are JS values that follow the dark-mode class.",
+      "flow": "GET /api/chart-lab/deals (withCount/withAvg aggregates) → computed() shapes {labels, datasets} → <Bar> draws it",
+      "files": [
+        {
+          "file": "app/Http/Controllers/Api/ChartLabController.php",
+          "note": "Aggregates, not raw rows: withCount + withAvg in one query.",
+          "find": "->withAvg(['deals' => fn ($q) => $q->whereNull('user_id')], 'price')",
+          "show": 1
+        },
+        {
+          "file": "resources/js/levels/Level89.vue",
+          "note": "Register Chart.js pieces, two datasets/two axes, dark-aware colours.",
+          "find": "ChartJS.register(Title, Tooltip, Legend, BarElement, CategoryScale, LinearScale);",
+          "show": 1
+        }
+      ],
+      "challenge": "Create deals for one airline until its bar wins. Then switch Light/Dark: which colours changed, and why did the bars not need to?",
       "package": {
-        "name": "vue-chartjs + chart.js"
+        "name": "vue-chartjs + chart.js",
+        "side": "npm",
+        "install": "npm install vue-chartjs chart.js"
       }
     },
     {
       "number": 90,
       "module": 11,
+      "built": true,
       "title": "Package: vue-i18n — English / বাংলা",
-      "built": false,
+      "goal": "vue-i18n translates one demo panel English/বাংলা: t() for text and plurals, n() for currency, d() for dates - including Bengali digits via Intl. The choice persists in localStorage; the rest of the lab stays English on purpose.",
+      "flow": "lib/i18n.js messages → app.use(i18n) → useI18n() t/n/d in Level90.vue → switcher saves lab-locale",
+      "files": [
+        {
+          "file": "resources/js/lib/i18n.js",
+          "note": "Messages, currency and date formats for en + bn.",
+          "find": "legacy: false, // Composition API mode",
+          "show": 1
+        },
+        {
+          "file": "resources/js/levels/Level90.vue",
+          "note": "Switcher + translated panel; t(count) picks the plural form.",
+          "find": "{{ t('deals.count', deals.length) }}",
+          "show": 1
+        },
+        {
+          "file": "resources/js/app.js",
+          "note": "One line installs it for the whole app.",
+          "find": "app.use(i18n);           // vue-i18n translations (level 90)",
+          "show": 1
+        }
+      ],
+      "challenge": "Add a third language you know (or a 'deals.book' variant) to lib/i18n.js. Which strings in a real app must NEVER be translated by hand (prices? names? dates)?",
       "package": {
-        "name": "vue-i18n"
+        "name": "vue-i18n",
+        "side": "npm",
+        "install": "npm install vue-i18n"
       }
     },
     {
       "number": 91,
       "module": 11,
+      "built": true,
       "title": "Package: Laravel Pulse — app health dashboard (needs MySQL/PostgreSQL)",
-      "built": false,
+      "goal": "Laravel Pulse (slow queries, exceptions, queues dashboard) is installed with its config committed - but OFF here, honestly: its storage needs MySQL/PostgreSQL and this lab runs on SQLite, so its migrations were not run. The page reports what is true on your machine and lists the real setup steps.",
+      "flow": "GET /api/pulse-lab/status → {installed, enabled, db_driver, tables_migrated, ready} → Level91.vue explains or links /pulse",
+      "files": [
+        {
+          "file": "config/pulse.php",
+          "note": "Published config, with the lab change: enabled defaults to false.",
+          "find": "'enabled' => env('PULSE_ENABLED', false),",
+          "show": 1
+        },
+        {
+          "file": "app/Http/Controllers/Api/PulseLabController.php",
+          "note": "Ready only when DB supported + enabled + tables migrated.",
+          "find": "'ready' => $supported && $enabled && $tables,",
+          "show": 1
+        },
+        {
+          "file": "app/Providers/AppServiceProvider.php",
+          "note": "viewPulse gate: who may open /pulse if it is ever enabled.",
+          "find": "Gate::define('viewPulse'",
+          "show": 1
+        },
+        {
+          "file": "resources/js/levels/Level91.vue",
+          "note": "Facts grid + honest explanation + setup steps.",
+          "find": "data-test=\"pulse-facts\"",
+          "show": 1
+        }
+      ],
+      "challenge": "Read config/pulse.php recorders: which three would you keep on a production travel app, and what privacy question does recording slow queries raise?",
       "package": {
-        "name": "laravel/pulse"
+        "name": "laravel/pulse",
+        "side": "composer",
+        "install": "composer require laravel/pulse"
       }
     },
     {

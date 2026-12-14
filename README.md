@@ -7,12 +7,12 @@ Learn **Vue 3 inside a Laravel project**, the setup where Vue lives in `resource
 - Every level has a **live demo** and a **"How this works"** box. The box lists the files the level runs through, in order, with real `file:line` links: a normal **click** opens that exact line in VS Code. (Ctrl+click is only for `file:line` text in the VS Code terminal; in the browser it just opens a background tab. Firefox may ask "Open Visual Studio Code?" the first time. If you Ctrl+click or middle-click anyway, the lab opens the link for you and shows a one-time tip.) You also get the demo's full source and a small **"Try it"** challenge.
 - **Mark done** saves your progress in the database. The bar at the top has one cell per level.
 
-**Levels 1–82 are built** (modules 1–10, including 17 package levels). The rest are planned below and show as "soon" in the app.
+**Levels 1–91 are built** (modules 1–11, including 23 package levels). The rest are planned below and show as "soon" in the app.
 
 - **Light / Dark / System** switch in the header (saved in your browser, no white flash on reload). The whole lab is styled with a small Tailwind v4 design system; see [Design system](#design-system-tailwind-v4) below.
 - **Old Vue vs new Vue:** [docs/VUE-OLD-VS-NEW.md](docs/VUE-OLD-VS-NEW.md) compares the Options API, Vuex and Vue 2 / Nuxt 2 with today's `<script setup>`, Pinia and Vite, using the same example both ways. Level 44 shows it live.
 
-Stack: Laravel 12 (PHP 8.2+), SQLite, Sanctum (SPA cookie login), spatie/laravel-permission, Intervention Image, spatie/laravel-medialibrary, spatie/laravel-activitylog, Laravel Reverb + Echo, Vue 3.5 with `<script setup>`, Vue Router 5, Pinia 4 (setup stores), axios, Tailwind CSS 4.3 and Vite 8. No starter kit, no Inertia.
+Stack: Laravel 12 (PHP 8.2+), SQLite, Sanctum (SPA cookie login), spatie/laravel-permission, Intervention Image, spatie/laravel-medialibrary, spatie/laravel-activitylog, Laravel Reverb + Echo, maatwebsite/excel, laravel-dompdf, Laravel Pulse (optional, off on SQLite), Vue 3.5 with `<script setup>`, Vue Router 5, Pinia 4 (setup stores), axios, vue-chartjs + chart.js, vue-i18n, Tailwind CSS 4.3 and Vite 8. No starter kit, no Inertia.
 
 ---
 
@@ -126,15 +126,26 @@ php artisan reverb:start  # levels 80–82 (optional): the WebSocket server
 - **Notifications (77–78):** stored in the `notifications` table. As a guest the demo notifies `admin@lab.test`; log in as admin to see the bell.
 - **Reverb (80–82) is optional.** The config is committed and `.env.example` carries lab-only `REVERB_*` / `VITE_REVERB_*` values. On an older copy, paste that block into your `.env`, set `BROADCAST_CONNECTION=reverb`, restart `php artisan serve` + Vite, then run `php artisan reverb:start` in its own terminal (on Windows: a third Git Bash/PowerShell window, left open). Without Reverb, levels 81–82 still deliver messages by 3-second polling; only the presence "who is online" list needs the real WebSocket.
 
+### Cache / scheduler / exports / UI levels (module 11)
+
+Levels 83–91 need no new tables and no seed. Notes:
+
+- **Cache (83)** uses the database cache store (`CACHE_STORE=database`, already in `.env.example`) on SQLite — no Redis needed. Saving/deleting any deal clears the cached stats automatically.
+- **Rate limit (84)** limits only the demo endpoint (5/minute per IP); the rest of the lab is not throttled.
+- **Scheduler (85):** `php artisan lab:deals-report` runs any time. To make the schedule fire, leave `php artisan schedule:work` running in its own terminal (learning), use one cron line on Linux (`* * * * * cd /path && php artisan schedule:run`), or Windows Task Scheduler running `php artisan schedule:run` every minute in the project folder.
+- **Excel (86–87)** needs the PHP **zip** and **gd** extensions. In XAMPP's `php.ini`, make sure `extension=zip` and `extension=gd` are not commented out, then restart Apache / your terminal. Import caps: `.xlsx`/`.csv`, 1 MB, 200 rows; imported deals are tagged `imported`.
+- **PDF (88)** renders a Blade view with dompdf. Bengali text needs a Bengali font registered in `config/dompdf.php` and shaping is limited — the demo PDF is English.
+- **Pulse (91) is optional and OFF.** It is installed and `config/pulse.php` is committed, but its storage needs MySQL/PostgreSQL, so on SQLite its migrations are deliberately not run and `PULSE_ENABLED=false`. On a MySQL/PostgreSQL project: `php artisan vendor:publish --provider="Laravel\Pulse\PulseServiceProvider"`, `php artisan migrate`, set `PULSE_ENABLED=true`, open `/pulse` (lab-staff gate).
+
 **Why progress stays open:** "Mark done" (`/api/progress`) and levels 1–44 work without logging in, so nothing earlier breaks. Progress is one shared list for the whole lab (it's your own PC), not per user.
 
 ### Updating an older copy
 
 ```bash
 git pull
-composer install                              # new packages (…, Scout, Intervention Image, medialibrary, activitylog, Reverb)
-npm install                                   # new packages (…, vuedraggable for level 72, laravel-echo + pusher-js for level 81)
-php artisan migrate                           # adds the new tables (incl. media, airlines, tags, activity_log, job_runs, notifications), keeps your progress
+composer install                              # new packages (…, Scout, Intervention Image, medialibrary, activitylog, Reverb, Excel, dompdf, Pulse)
+npm install                                   # new packages (…, vuedraggable 72, laravel-echo + pusher-js 81, vue-chartjs + chart.js 89, vue-i18n 90)
+php artisan migrate                           # adds the new tables (incl. media, airlines, tags, activity_log, job_runs, notifications; module 11 adds none), keeps your progress
 php artisan storage:link                      # once, for the module 8 upload URLs (also set APP_URL=http://localhost:8000 in .env)
 php artisan db:seed --class=AuthLabSeeder     # the demo users and roles (safe to run again)
 php artisan db:seed --class=ListLabSeeder     # the 60 trips for levels 56–61 (safe to run again)
@@ -195,6 +206,12 @@ app/
     NotificationLabController.php  demo notification + bell endpoints (levels 77–78)
     EventLabController.php   create deal, fire DealCreated (level 79)
     BroadcastLabController.php  LabMessage broadcast + polling fallback (levels 80–82)
+    CacheLabController.php    cached deal stats, hit/miss + ms (level 83)
+    RateLabController.php     the 5/minute demo endpoint (level 84)
+    ConsoleLabController.php  last command run + run-it-now (level 85)
+    DealFileController.php    Excel export/import + PDF (levels 86–88)
+    ChartLabController.php    chart aggregates (level 89)
+    PulseLabController.php    honest Pulse status (level 91)
   Http/Controllers/Auth/
     SocialController.php     Login with GitHub / Google (level 55)
     LevelController.php      GET /api/levels: the level list
@@ -221,6 +238,9 @@ app/
     LevelProgress.php
     JobRun.php               one row per demo job: status + progress (levels 74–75)
     User.php                 HasRoles from spatie/laravel-permission (level 52)
+  Console/Commands/DealsReportCommand.php  php artisan lab:deals-report (level 85)
+  Exports/DealsExport.php      Excel/CSV export shape (level 86)
+  Imports/DealsImport.php      Excel/CSV import + row validation (level 87)
   Jobs/GenerateDealReport.php  your first queued job (levels 74–75)
   Mail/DealReportMail.php      queued Mailable + Markdown view (level 76)
   Notifications/DealPriceAlert.php  database notification (levels 77–78)
@@ -228,16 +248,18 @@ app/
   Listeners/LogDealCreated.php auto-discovered listener (level 79)
   Support/
     Levels.php               reads levels.json, finds real line numbers
+    DealStats.php            cached deal aggregate + forget key (level 83)
 resources/
   levels/levels.json         ⭐ ALL 100 levels: title, goal, files, challenge, package
   views/app.blade.php        the only HTML page
+  views/pdf/deals.blade.php  the dompdf template (level 88)
   js/
     app.js                   frontend starting point
     bootstrap.js             axios settings
     router.js                URL → page (module 3)
     App.vue                  header + <RouterView />
     pages/                   Home.vue, LevelPage.vue, Login.vue, NotFound.vue, demo/…
-    levels/                  Level01.vue … Level82.vue, one demo per level
+    levels/                  Level01.vue … Level91.vue, one demo per level
     components/              shared pieces + demo/ child components
     components/auth/         LoginForm, DemoLogin (switch user), UserMenu (header) — module 6
     components/base/         BaseButton, BaseCard, BaseInput, BaseBadge, BaseAlert, BaseModal (module 5)
@@ -249,6 +271,7 @@ resources/
     lib/httpErrors.js        the axios interceptor for 401 / 403 / 419 / 429 (level 54)
     lib/fileSize.js          812 B / 48.2 KB / 1.4 MB for the upload levels
     lib/echo.js              the Laravel Echo client (levels 80–82)
+    lib/i18n.js              vue-i18n English/বাংলা messages (level 90)
     components/NotificationBell.vue  bell + unread badge (level 78)
     components/RealtimeLab.vue       send/listen panel, Echo + polling fallback (levels 80–82)
     types/vue-router.d.ts    typed route meta (editor help only)
@@ -259,6 +282,7 @@ routes/
   web.php                    every URL → app.blade.php (except /api, dev tools…)
   api.php                    JSON endpoints (public, and the auth:sanctum group)
   channels.php               private/presence channel auth callbacks (level 82)
+  console.php                closure commands + the scheduler (level 85)
 database/seeders/
   AuthLabSeeder.php          roles, permissions and the 3 demo users (safe to run again)
   ListLabSeeder.php          the 60 sample trips for module 7 (safe to run again)
@@ -290,7 +314,7 @@ tests/
 | 8 | 62–66 | File uploads and images (FormData, preview, validation) + Intervention Image, medialibrary | ✅ built |
 | 9 | 67–73 | Relationships (one-to-many, many-to-many) + vuedraggable, spatie/laravel-activitylog | ✅ built |
 | 10 | 74–82 | Queues, mail, notifications and real-time (Reverb) | ✅ built |
-| 11 | 83–91 | Cache, scheduler, exports and UI extras | planned |
+| 11 | 83–91 | Cache, scheduler, exports and UI extras | ✅ built |
 | 12 | 92–100 | Testing and code quality | planned |
 
 The planned levels were renumbered when module 5 was added. A few small planned levels were merged (for example "logout" into "login"), so the total is still 100.
@@ -317,6 +341,8 @@ The planned levels were renumbered when module 5 was added. A few small planned 
 
 **Module 10 · Queues, mail, notifications and real-time:** 74 Your first queued job and the queue worker (database driver) · 75 Job status in Vue · 76 Send a mail (Mailable) and queue it · 77 Database notifications · 78 Notification bell in Vue · 79 Events and listeners · 80 📦 Laravel Reverb — your own WebSocket server · 81 📦 Laravel Echo in Vue — live updates · 82 Private and presence channels: auth and who is online
 
+**Module 11 · Cache, scheduler, exports and UI extras:** 83 Cache a slow query and clear it when data changes · 84 Rate limiting an API · 85 Artisan command + scheduler · 86 📦 Laravel Excel — export deals to Excel/CSV · 87 Import from Excel/CSV with validation · 88 📦 laravel-dompdf — download a PDF · 89 📦 vue-chartjs — a dashboard chart · 90 📦 vue-i18n — English / বাংলা · 91 📦 Laravel Pulse — app health dashboard (optional, needs MySQL/PostgreSQL)
+
 ---
 
 ## Package map
@@ -342,11 +368,11 @@ Every package here is free and open source. They're all checked to work on **PHP
 | 73 ✅ | `spatie/laravel-activitylog` | composer | who changed what, and when (old → new values, causer) |
 | 80 ✅ | `laravel/reverb` | composer | your own WebSocket server (runs on Windows; Linux is smoother) |
 | 81 ✅ | `laravel-echo` + `pusher-js` | npm | live updates in Vue |
-| 86–87 | `maatwebsite/excel` | composer | Excel/CSV export and import (needs the zip and gd PHP extensions: in XAMPP's php.ini make sure `extension=zip` and `extension=gd` are not commented out) |
-| 88 | `barryvdh/laravel-dompdf` | composer | PDF downloads |
-| 89 | `vue-chartjs` + `chart.js` | npm | charts |
-| 90 | `vue-i18n` | npm | English / বাংলা translations |
-| 91 | `laravel/pulse` | composer | an app health dashboard (**optional: needs MySQL or PostgreSQL, not SQLite**) |
+| 86–87 ✅ | `maatwebsite/excel` | composer | Excel/CSV export and import (needs the zip and gd PHP extensions: in XAMPP's php.ini make sure `extension=zip` and `extension=gd` are not commented out) |
+| 88 ✅ | `barryvdh/laravel-dompdf` | composer | PDF downloads |
+| 89 ✅ | `vue-chartjs` + `chart.js` | npm | charts |
+| 90 ✅ | `vue-i18n` | npm | English / বাংলা translations |
+| 91 ✅ | `laravel/pulse` | composer | an app health dashboard (**optional: needs MySQL or PostgreSQL, not SQLite**) |
 | 95 | `pestphp/pest` | composer (dev) | nicer PHP tests |
 | 96 | `larastan/larastan` | composer (dev) | finds bugs without running the code |
 | 97 | `vitest` + `@vue/test-utils` | npm (dev) | tests for Vue components and stores |
