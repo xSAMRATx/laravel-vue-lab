@@ -13,7 +13,7 @@ use App\Models\User;
 
 class AuthLabStatusController extends Controller
 {
-    public function __invoke()
+    public function __invoke(): array
     {
         return [
             'demoUsers' => User::where('email', 'admin@lab.test')->exists(),

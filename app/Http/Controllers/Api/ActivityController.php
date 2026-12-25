@@ -11,12 +11,13 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Deal;
+use Illuminate\Http\JsonResponse;
 use Spatie\Activitylog\Models\Activity;
 
 class ActivityController extends Controller
 {
     // GET /api/activities → newest first, with old → new values for the timeline.
-    public function index()
+    public function index(): JsonResponse
     {
         $activities = Activity::query()
             ->where('subject_type', Deal::class)

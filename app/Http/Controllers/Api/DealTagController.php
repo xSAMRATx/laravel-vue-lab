@@ -14,11 +14,12 @@ use App\Http\Requests\SyncDealTagsRequest;
 use App\Http\Resources\DealResource;
 use App\Models\Deal;
 use App\Models\Tag;
+use Illuminate\Http\JsonResponse;
 
 class DealTagController extends Controller
 {
     // GET /api/deals/{deal}/tags → the deal, its tags, and every tag for the checkboxes.
-    public function index(Deal $deal)
+    public function index(Deal $deal): JsonResponse
     {
         abort_if($deal->user_id !== null, 404); // owned deal = not a lab deal
 
@@ -26,7 +27,7 @@ class DealTagController extends Controller
     }
 
     // PUT /api/deals/{deal}/tags → make the deal's tags exactly what Vue sent.
-    public function update(SyncDealTagsRequest $request, Deal $deal)
+    public function update(SyncDealTagsRequest $request, Deal $deal): JsonResponse
     {
         abort_if($deal->user_id !== null, 404);
 

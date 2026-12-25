@@ -14,14 +14,16 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\LoginRequest;
 use App\Http\Requests\RegisterRequest;
 use App\Models\User;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Spatie\Permission\Models\Role;
 
 class AuthController extends Controller
 {
     // POST /api/register → create the account and log in straight away (level 46)
-    public function register(RegisterRequest $request)
+    public function register(RegisterRequest $request): JsonResponse
     {
         $user = User::create($request->validated()); // the password is hashed by the 'hashed' cast in User
 
@@ -38,7 +40,7 @@ class AuthController extends Controller
     }
 
     // POST /api/login (level 47)
-    public function login(LoginRequest $request)
+    public function login(LoginRequest $request): array
     {
         $request->authenticate();          // checks the password + the rate limit (see LoginRequest)
         $request->session()->regenerate(); // same reason as above
@@ -47,7 +49,7 @@ class AuthController extends Controller
     }
 
     // POST /api/logout (level 47)
-    public function logout(Request $request)
+    public function logout(Request $request): Response
     {
         Auth::guard('web')->logout();
         $request->session()->invalidate();      // throw away the session data
@@ -57,7 +59,7 @@ class AuthController extends Controller
     }
 
     // GET /api/user → who is logged in? 401 when nobody (level 48)
-    public function me(Request $request)
+    public function me(Request $request): array
     {
         return ['user' => $this->userData($request->user())];
     }

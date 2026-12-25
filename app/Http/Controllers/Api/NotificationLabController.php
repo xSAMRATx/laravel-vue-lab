@@ -14,12 +14,13 @@ use App\Http\Controllers\Controller;
 use App\Models\Deal;
 use App\Models\User;
 use App\Notifications\DealPriceAlert;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class NotificationLabController extends Controller
 {
     // POST /api/notifications/demo -> one price-alert notification for the target user.
-    public function demo(Request $request)
+    public function demo(Request $request): JsonResponse
     {
         $target = $request->user() ?? User::where('email', 'admin@lab.test')->first();
         if (! $target) {
@@ -41,7 +42,7 @@ class NotificationLabController extends Controller
     }
 
     // GET /api/notifications -> my newest 20 + unread count (auth:sanctum route).
-    public function index(Request $request)
+    public function index(Request $request): JsonResponse
     {
         $user = $request->user();
 
@@ -59,7 +60,7 @@ class NotificationLabController extends Controller
 
     // POST /api/notifications/{id}/read -> mark ONE of mine read (never someone else's:
     // the query starts from $request->user(), so a foreign id simply 404s).
-    public function read(Request $request, string $id)
+    public function read(Request $request, string $id): JsonResponse
     {
         $notification = $request->user()->notifications()->whereKey($id)->firstOrFail();
         $notification->markAsRead();
@@ -68,7 +69,7 @@ class NotificationLabController extends Controller
     }
 
     // POST /api/notifications/read-all -> mark all of mine read.
-    public function readAll(Request $request)
+    public function readAll(Request $request): JsonResponse
     {
         $request->user()->unreadNotifications->markAsRead();
 

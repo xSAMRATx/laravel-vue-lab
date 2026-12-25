@@ -39,7 +39,7 @@
         "pestphp/pest": "^3.8",
         "pestphp/pest-plugin-laravel": "^3.2",
         "phpunit/phpunit": "^11.5.50",
-        "xsamratx/laravel-element-flow": "dev-master"
+        "xsamratx/laravel-element-flow": "^0.1.0"
     },
     "autoload": {
         "psr-4": {
@@ -110,12 +110,5 @@
         }
     },
     "minimum-stability": "stable",
-    "prefer-stable": true,
-    "repositories": [
-        {
-            "name": "element-flow",
-            "type": "vcs",
-            "url": "https://github.com/xSAMRATx/laravel-element-flow"
-        }
-    ]
+    "prefer-stable": true
 }

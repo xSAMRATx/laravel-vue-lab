@@ -10,12 +10,13 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use Illuminate\Support\Collection;
 use Spatie\Permission\Models\Role;
 
 class RoleController extends Controller
 {
     // Which role has which permissions (so the level can draw the table).
-    public function roles()
+    public function roles(): Collection
     {
         return Role::with('permissions')->orderBy('id')->get()
             ->map(fn (Role $role) => [
@@ -25,7 +26,7 @@ class RoleController extends Controller
     }
 
     // Everyone and their roles. Reached only by users with "users.view" (admin).
-    public function users()
+    public function users(): Collection
     {
         return User::with('roles')->orderBy('id')->get()
             ->map(fn (User $user) => [

@@ -15,12 +15,15 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\FavouriteResource;
 use App\Models\Deal;
 use App\Models\DealFavourite;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Http\Response;
 
 class FavouriteController extends Controller
 {
     // GET /api/favourites → the wishlist, newest first, each with its deal.
-    public function index()
+    public function index(): AnonymousResourceCollection
     {
         return FavouriteResource::collection(
             DealFavourite::with('deal')->latest()->get() // with() = eager load, no N+1 (level 68)
@@ -28,7 +31,7 @@ class FavouriteController extends Controller
     }
 
     // POST /api/favourites {deal_id, note?} → save a deal (or update its note).
-    public function store(Request $request)
+    public function store(Request $request): JsonResponse
     {
         // Two simple fields, so inline validation is fine (a FormRequest
         // earns its keep from three fields up). Bad input → 422 (level 14).
@@ -50,7 +53,7 @@ class FavouriteController extends Controller
     }
 
     // DELETE /api/favourites/{deal} → remove that deal from the wishlist.
-    public function destroy(Deal $deal)
+    public function destroy(Deal $deal): Response
     {
         $deal->favourite()->delete(); // deleting nothing is fine: still 204
 

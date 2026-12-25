@@ -12,16 +12,19 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use Illuminate\Http\RedirectResponse as IlluminateRedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 use Laravel\Socialite\Facades\Socialite;
+use Laravel\Socialite\Two\AbstractProvider;
 use Spatie\Permission\Models\Role;
+use Symfony\Component\HttpFoundation\RedirectResponse;
 use Throwable;
 
 class SocialController extends Controller
 {
     // Step 1: off to GitHub / Google
-    public function redirect(string $provider)
+    public function redirect(string $provider): RedirectResponse
     {
         if (! $this->hasKeys($provider)) {
             return redirect('/levels/55?social=missing-keys&provider='.$provider);
@@ -31,7 +34,7 @@ class SocialController extends Controller
     }
 
     // Step 2: they send the user back here
-    public function callback(string $provider)
+    public function callback(string $provider): IlluminateRedirectResponse
     {
         if (! $this->hasKeys($provider)) {
             return redirect('/levels/55?social=missing-keys&provider='.$provider);
@@ -80,7 +83,7 @@ class SocialController extends Controller
     }
 
     // The callback URL is built from the host you are on, e.g. http://localhost:8000/auth/github/callback
-    private function driver(string $provider)
+    private function driver(string $provider): AbstractProvider
     {
         return Socialite::driver($provider)->redirectUrl(url("/auth/{$provider}/callback"));
     }

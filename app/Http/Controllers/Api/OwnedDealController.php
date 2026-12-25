@@ -13,13 +13,16 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreDealRequest;
 use App\Http\Requests\UpdateDealRequest;
 use App\Models\Deal;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
 
 class OwnedDealController extends Controller
 {
     // GET /api/owned-deals → every deal that has an owner, plus what YOU may do with each one.
-    public function index(Request $request)
+    public function index(Request $request): Collection
     {
         $user = $request->user();
 
@@ -39,7 +42,7 @@ class OwnedDealController extends Controller
     }
 
     // POST /api/owned-deals → create a deal owned by you
-    public function store(StoreDealRequest $request)
+    public function store(StoreDealRequest $request): JsonResponse
     {
         Gate::authorize('create', Deal::class); // DealPolicy@create → 403 for "viewer"
 
@@ -49,7 +52,7 @@ class OwnedDealController extends Controller
     }
 
     // PUT /api/owned-deals/{deal}
-    public function update(UpdateDealRequest $request, Deal $deal)
+    public function update(UpdateDealRequest $request, Deal $deal): array
     {
         Gate::authorize('update', $deal); // DealPolicy@update → 403 if it isn't yours
 
@@ -59,7 +62,7 @@ class OwnedDealController extends Controller
     }
 
     // DELETE /api/owned-deals/{deal}
-    public function destroy(Deal $deal)
+    public function destroy(Deal $deal): Response
     {
         Gate::authorize('delete', $deal); // DealPolicy@delete
 

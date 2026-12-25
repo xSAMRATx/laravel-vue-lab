@@ -13,12 +13,13 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Jobs\GenerateDealReport;
 use App\Models\JobRun;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 
 class QueueLabController extends Controller
 {
     // POST /api/queue/report -> 202 Accepted: "queued", not "done". That is honest.
-    public function store()
+    public function store(): JsonResponse
     {
         $run = JobRun::create([
             'name' => 'GenerateDealReport',
@@ -33,7 +34,7 @@ class QueueLabController extends Controller
     }
 
     // GET /api/queue/runs -> newest first, plus whether a worker looks alive.
-    public function index()
+    public function index(): JsonResponse
     {
         return response()->json([
             'queue_connection' => config('queue.default'),
@@ -43,7 +44,7 @@ class QueueLabController extends Controller
     }
 
     // GET /api/queue/runs/{jobRun} -> one run (route-model binding finds it or 404s).
-    public function show(JobRun $jobRun)
+    public function show(JobRun $jobRun): JsonResponse
     {
         return response()->json($this->payload($jobRun));
     }

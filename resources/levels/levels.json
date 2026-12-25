@@ -1550,7 +1550,7 @@
         {
           "file": "app/Http/Controllers/Api/Auth/AuthController.php",
           "note": "Create, give a role, log in.",
-          "find": "public function register(RegisterRequest $request)",
+          "find": "public function register(RegisterRequest $request): JsonResponse",
           "show": 14
         },
         {
@@ -1591,13 +1591,13 @@
         {
           "file": "app/Http/Controllers/Api/Auth/AuthController.php",
           "note": "Log in = new session id.",
-          "find": "public function login(LoginRequest $request)",
+          "find": "public function login(LoginRequest $request): array",
           "show": 6
         },
         {
           "file": "app/Http/Controllers/Api/Auth/AuthController.php",
           "note": "Log out = forget the session.",
-          "find": "public function logout(Request $request)",
+          "find": "public function logout(Request $request): Response",
           "show": 7
         }
       ],
@@ -1900,7 +1900,7 @@
         {
           "file": "app/Http/Controllers/Auth/SocialController.php",
           "note": "No keys? Explain instead of crashing.",
-          "find": "public function redirect(string $provider)",
+          "find": "public function redirect(string $provider): RedirectResponse",
           "show": 10
         },
         {
@@ -2308,7 +2308,7 @@
         {
           "file": "app/Http/Controllers/Api/UploadController.php",
           "note": "This only runs with valid data — the FormRequest already said yes.",
-          "find": "public function storeValidated(UploadImageRequest $request)",
+          "find": "public function storeValidated(UploadImageRequest $request): JsonResponse",
           "show": 4
         }
       ],

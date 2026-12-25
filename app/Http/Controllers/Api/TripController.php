@@ -13,10 +13,11 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\TripIndexRequest;
 use App\Http\Resources\TripResource;
 use App\Models\Trip;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class TripController extends Controller
 {
-    public function index(TripIndexRequest $request)
+    public function index(TripIndexRequest $request): AnonymousResourceCollection
     {
         $options = $request->validated(); // only values that passed the rules
 
