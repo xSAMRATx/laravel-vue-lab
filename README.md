@@ -12,7 +12,7 @@ Learn **Vue 3 inside a Laravel project**, the setup where Vue lives in `resource
 - **Light / Dark / System** switch in the header (saved in your browser, no white flash on reload). The whole lab is styled with a small Tailwind v4 design system; see [Design system](#design-system-tailwind-v4) below.
 - **Old Vue vs new Vue:** [docs/VUE-OLD-VS-NEW.md](docs/VUE-OLD-VS-NEW.md) compares the Options API, Vuex and Vue 2 / Nuxt 2 with today's `<script setup>`, Pinia and Vite, using the same example both ways. Level 44 shows it live.
 
-Stack: Laravel 12 (PHP 8.2+), SQLite, Sanctum (SPA cookie login), spatie/laravel-permission, Intervention Image, spatie/laravel-medialibrary, spatie/laravel-activitylog, Laravel Reverb + Echo, maatwebsite/excel, laravel-dompdf, Laravel Pulse (optional, off on SQLite), Vue 3.5 with `<script setup>`, Vue Router 5, Pinia 4 (setup stores), axios, vue-chartjs + chart.js, vue-i18n, Tailwind CSS 4.3 and Vite 8. Tested with PHPUnit + Pest, Larastan, Vitest + Vue Test Utils and Playwright, all run by GitHub Actions on every push. No starter kit, no Inertia.
+Stack: Laravel 12 (PHP 8.2+), SQLite, Sanctum (SPA cookie login), spatie/laravel-permission, Intervention Image, spatie/laravel-medialibrary, spatie/laravel-activitylog, Laravel Reverb + Echo, maatwebsite/excel, laravel-dompdf, Laravel Pulse (optional, off on SQLite), Vue 3.5 with `<script setup>`, Vue Router 5, Pinia 4 (setup stores), axios, vue-chartjs + chart.js, vue-i18n, Tailwind CSS 4.3 and Vite 8. Tested with PHPUnit + Pest, Larastan, Vitest + Vue Test Utils and Playwright, with a ready-to-copy GitHub Actions workflow (see CI note below). No starter kit, no Inertia.
 
 ---
 
