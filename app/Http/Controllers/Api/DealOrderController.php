@@ -13,19 +13,21 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\ReorderDealsRequest;
 use App\Http\Resources\DealResource;
 use App\Models\Deal;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class DealOrderController extends Controller
 {
     // GET /api/deal-order → lab deals in their saved order (unordered ones, sort_order 0, last by id).
-    public function index()
+    public function index(): AnonymousResourceCollection
     {
         return DealResource::collection($this->orderedDeals());
     }
 
     // PUT /api/deal-order → write the new positions, all-or-nothing in a transaction.
-    public function update(ReorderDealsRequest $request)
+    public function update(ReorderDealsRequest $request): AnonymousResourceCollection
     {
         $ids = $request->validated()['ids'];
 
@@ -45,7 +47,7 @@ class DealOrderController extends Controller
         return DealResource::collection($this->orderedDeals());
     }
 
-    private function orderedDeals()
+    private function orderedDeals(): EloquentCollection
     {
         return Deal::query()
             ->whereNull('user_id')

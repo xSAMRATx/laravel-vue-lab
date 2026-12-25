@@ -16,7 +16,9 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\UploadImageRequest;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Storage;
 use Intervention\Image\Drivers\Gd\Driver;
 use Intervention\Image\ImageManager;
@@ -25,7 +27,7 @@ class UploadController extends Controller
 {
     // POST /api/uploads (level 62, reused by 63) → store one file, answer where it went.
     // One field only, so inline validation is fine here; level 64 shows the FormRequest version.
-    public function store(Request $request)
+    public function store(Request $request): JsonResponse
     {
         $request->validate([
             'file' => ['required', 'file', 'max:5120'], // max is in kilobytes: 5120 KB = 5 MB
@@ -48,7 +50,7 @@ class UploadController extends Controller
 
     // POST /api/uploads/validated (level 64) → UploadImageRequest has already checked
     // image + title + category before this runs; bad input never reaches here (422 instead).
-    public function storeValidated(UploadImageRequest $request)
+    public function storeValidated(UploadImageRequest $request): JsonResponse
     {
         $file = $request->file('image');
         $path = $file->store('uploads/validated', 'public');
@@ -65,7 +67,7 @@ class UploadController extends Controller
 
     // POST /api/uploads/thumbnail (level 65) → Intervention Image makes a small copy.
     // Install: composer require intervention/image   (the GD driver is built into XAMPP's PHP)
-    public function storeThumbnail(Request $request)
+    public function storeThumbnail(Request $request): JsonResponse
     {
         $request->validate([
             'image' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
@@ -107,7 +109,7 @@ class UploadController extends Controller
 
     // DELETE /api/uploads (levels 62–65 cleanup) → remove demo files again.
     // The browser sends back the "path" values it got from the upload answers.
-    public function destroy(Request $request)
+    public function destroy(Request $request): Response
     {
         $validated = $request->validate([
             'paths' => ['required', 'array', 'min:1', 'max:10'],

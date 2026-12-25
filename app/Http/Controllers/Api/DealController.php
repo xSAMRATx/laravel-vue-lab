@@ -17,11 +17,14 @@ use App\Http\Requests\StoreDealRequest;
 use App\Http\Requests\UpdateDealRequest;
 use App\Http\Resources\DealResource;
 use App\Models\Deal;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Http\Response;
 
 class DealController extends Controller
 {
     // GET /api/deals → list of deals (newest first)
-    public function index()
+    public function index(): AnonymousResourceCollection
     {
         // with('airline') = eager loading (level 68): one extra query, not one per deal.
         $deals = Deal::query()->whereNull('user_id')->with('airline:id,name')->latest('id')->limit(50)->get();
@@ -31,7 +34,7 @@ class DealController extends Controller
 
     // GET /api/deals/{deal} → one deal. Laravel finds the row from the {deal} id ("route model binding")
     // and answers 404 by itself if it does not exist.
-    public function show(Deal $deal)
+    public function show(Deal $deal): DealResource
     {
         $this->onlyLabDeals($deal);
 
@@ -41,7 +44,7 @@ class DealController extends Controller
 
     // POST /api/deals → create. StoreDealRequest validates first; if anything is wrong
     // Laravel stops here and sends 422 with the errors, so this code only runs with valid data.
-    public function store(StoreDealRequest $request)
+    public function store(StoreDealRequest $request): JsonResponse
     {
         $deal = Deal::create($request->validated());
 
@@ -49,7 +52,7 @@ class DealController extends Controller
     }
 
     // PUT /api/deals/{deal} → update an existing deal.
-    public function update(UpdateDealRequest $request, Deal $deal)
+    public function update(UpdateDealRequest $request, Deal $deal): DealResource
     {
         $this->onlyLabDeals($deal);
 
@@ -59,7 +62,7 @@ class DealController extends Controller
     }
 
     // DELETE /api/deals/{deal} → delete. 204 = "done, nothing to send back".
-    public function destroy(Deal $deal)
+    public function destroy(Deal $deal): Response
     {
         $this->onlyLabDeals($deal);
 

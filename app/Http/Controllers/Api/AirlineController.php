@@ -14,14 +14,16 @@ use App\Http\Resources\AirlineResource;
 use App\Http\Resources\TagResource;
 use App\Models\Airline;
 use App\Models\Tag;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\DB;
 
 class AirlineController extends Controller
 {
     // GET /api/airlines → every airline with its deals nested inside (level 67).
     // Level 69 also uses this list to fill the parent <select>.
-    public function index()
+    public function index(): AnonymousResourceCollection
     {
         $airlines = Airline::query()
             // with() = eager loading (level 68): ONE extra query loads every deal,
@@ -36,7 +38,7 @@ class AirlineController extends Controller
     // GET /api/eager-loading-demo?mode=lazy|eager → the SAME data both ways, with the
     // real query count for each (level 68). Alt+click the buttons (Flow Tracer) or open
     // Debugbar to see the same queries from the outside.
-    public function eagerDemo(Request $request)
+    public function eagerDemo(Request $request): JsonResponse
     {
         $data = $request->validate(['mode' => ['required', 'in:lazy,eager']]); // one simple field → inline is fine
 
@@ -76,7 +78,7 @@ class AirlineController extends Controller
 
     // GET /api/relationship-counts?direction=desc|asc → counts without loading rows (level 71).
     // withCount adds a deals_count column in SQL; orderBy can then sort by it.
-    public function counts(Request $request)
+    public function counts(Request $request): JsonResponse
     {
         $data = $request->validate(['direction' => ['sometimes', 'in:asc,desc']]);
         $direction = $data['direction'] ?? 'desc';

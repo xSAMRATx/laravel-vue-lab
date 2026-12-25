@@ -11,13 +11,14 @@ namespace App\Http\Controllers\Api;
 use App\Events\DealCreated;
 use App\Http\Controllers\Controller;
 use App\Models\Deal;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Spatie\Activitylog\Models\Activity;
 
 class EventLabController extends Controller
 {
     // POST /api/event-lab/deal {title, price} -> deal + event + listener effects.
-    public function store(Request $request)
+    public function store(Request $request): JsonResponse
     {
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:255'],
@@ -38,7 +39,7 @@ class EventLabController extends Controller
     }
 
     // GET /api/event-lab/handled -> the listener's activity rows, newest first.
-    public function handled()
+    public function handled(): JsonResponse
     {
         $rows = Activity::query()
             ->where('description', 'DealCreated event handled')

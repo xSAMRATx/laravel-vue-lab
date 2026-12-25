@@ -12,13 +12,14 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Mail\DealReportMail;
 use App\Models\Deal;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
 
 class MailLabController extends Controller
 {
     // GET /api/mail/status -> what the page needs to explain itself.
-    public function status()
+    public function status(): JsonResponse
     {
         return response()->json([
             'mailer' => config('mail.default'),
@@ -28,7 +29,7 @@ class MailLabController extends Controller
     }
 
     // POST /api/mail/demo {email} -> queue the cheapest-deal report to that address.
-    public function store(Request $request)
+    public function store(Request $request): JsonResponse
     {
         $validated = $request->validate(['email' => ['required', 'email', 'max:255']]);
         $deal = Deal::query()->whereNull('user_id')->orderBy('price')->firstOrFail();

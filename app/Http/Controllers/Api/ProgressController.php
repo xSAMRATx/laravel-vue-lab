@@ -14,13 +14,13 @@ use App\Support\Levels;
 class ProgressController extends Controller
 {
     // GET /api/progress → {"done": [1, 2, 5]}
-    public function index()
+    public function index(): array
     {
         return ['done' => LevelProgress::query()->orderBy('level')->pluck('level')];
     }
 
     // POST /api/progress/{level} → mark a level done (doing it twice is harmless).
-    public function store(int $level)
+    public function store(int $level): array
     {
         // Only levels that really exist and are built can be finished.
         abort_unless(Levels::isBuilt($level), 404, 'This level does not exist yet.');
@@ -31,7 +31,7 @@ class ProgressController extends Controller
     }
 
     // DELETE /api/progress/{level} → "not done" again.
-    public function destroy(int $level)
+    public function destroy(int $level): array
     {
         LevelProgress::where('level', $level)->delete();
 

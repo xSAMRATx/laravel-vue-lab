@@ -13,12 +13,13 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\TripResource;
 use App\Models\Trip;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Spatie\QueryBuilder\AllowedFilter;
 use Spatie\QueryBuilder\QueryBuilder;
 
 class QueryBuilderTripController extends Controller
 {
-    public function index()
+    public function index(): AnonymousResourceCollection
     {
         $trips = QueryBuilder::for(Trip::class)
             ->allowedFilters([

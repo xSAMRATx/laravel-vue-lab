@@ -12,6 +12,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Events\LabMessage;
 use App\Http\Controllers\Controller;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
@@ -22,7 +23,7 @@ class BroadcastLabController extends Controller
     private const CACHE_KEY = 'lab_broadcast_messages';
 
     // GET /api/broadcast-lab/status -> is broadcasting set up on this PC?
-    public function status()
+    public function status(): JsonResponse
     {
         $connection = config('broadcasting.default') ?? 'null'; // .env null parses as PHP null
         $reverb = config('broadcasting.connections.reverb');
@@ -36,7 +37,7 @@ class BroadcastLabController extends Controller
     }
 
     // POST /api/broadcast-lab/message {message, scope} -> broadcast + cache fallback.
-    public function store(Request $request)
+    public function store(Request $request): JsonResponse
     {
         $validated = $request->validate([
             'message' => ['required', 'string', 'max:255'],
@@ -79,7 +80,7 @@ class BroadcastLabController extends Controller
     }
 
     // GET /api/broadcast-lab/messages?scope=public -> the polling fallback feed.
-    public function messages(Request $request)
+    public function messages(Request $request): JsonResponse
     {
         $scope = $request->validate(['scope' => ['sometimes', 'in:public,private,presence']])['scope'] ?? 'public';
         $user = $request->user();

@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\Gate;
 
 class LabStatsController extends Controller
 {
-    public function __invoke()
+    public function __invoke(): array
     {
         Gate::authorize('see-lab-stats');
 

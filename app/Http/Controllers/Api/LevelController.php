@@ -13,7 +13,7 @@ use App\Support\Levels;
 class LevelController extends Controller
 {
     // GET /api/levels → modules + all 100 levels (built ones include their "How this works" files).
-    public function index()
+    public function index(): array
     {
         return [
             'modules' => Levels::modules(),

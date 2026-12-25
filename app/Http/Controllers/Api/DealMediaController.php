@@ -17,13 +17,15 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Deal;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 class DealMediaController extends Controller
 {
     // GET /api/deals/{deal}/media → the deal plus its "photos" collection, newest last.
-    public function index(Deal $deal)
+    public function index(Deal $deal): JsonResponse
     {
         abort_if($deal->user_id !== null, 404); // lab deals only, same rule as DealController
 
@@ -34,7 +36,7 @@ class DealMediaController extends Controller
     }
 
     // POST /api/deals/{deal}/media → attach one image to this deal.
-    public function store(Request $request, Deal $deal)
+    public function store(Request $request, Deal $deal): JsonResponse
     {
         abort_if($deal->user_id !== null, 404);
 
@@ -53,7 +55,7 @@ class DealMediaController extends Controller
     }
 
     // DELETE /api/deals/{deal}/media/{media} → row + original file + thumbnails all go.
-    public function destroy(Deal $deal, int $media)
+    public function destroy(Deal $deal, int $media): Response
     {
         abort_if($deal->user_id !== null, 404);
 
